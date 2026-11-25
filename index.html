@@ -243,6 +243,41 @@
             border: 1px solid rgba(156, 163, 175, 0.35);
             background: rgba(156, 163, 175, 0.12);
         }
+
+        /* Warm Paper Editorial Mode (Light) */
+        body.paper-mode:not(.dark) {
+            background-color: #EFECE6;
+        }
+        body.paper-mode:not(.dark) main,
+        body.paper-mode:not(.dark) #preview-pane,
+        body.paper-mode:not(.dark) #outline-sidebar {
+            background-color: #FAF7F0;
+        }
+
+        /* Flash line on outline jump */
+        .cm-flash-line {
+            background-color: rgba(37, 99, 235, 0.16) !important;
+            transition: background-color 0.6s ease;
+        }
+        .dark .cm-flash-line {
+            background-color: rgba(96, 165, 250, 0.2) !important;
+        }
+
+        /* SVG Checkerboard */
+        .svg-checkerboard {
+            background-image: linear-gradient(45deg, rgba(128,128,128,0.12) 25%, transparent 25%),
+                              linear-gradient(-45deg, rgba(128,128,128,0.12) 25%, transparent 25%),
+                              linear-gradient(45deg, transparent 75%, rgba(128,128,128,0.12) 75%),
+                              linear-gradient(-45deg, transparent 75%, rgba(128,128,128,0.12) 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+
+        /* Diff View */
+        .diff-add { background-color: rgba(16, 185, 129, 0.14); color: #065F46; }
+        .dark .diff-add { background-color: rgba(16, 185, 129, 0.16); color: #6EE7B7; }
+        .diff-del { background-color: rgba(239, 68, 68, 0.14); color: #991B1B; }
+        .dark .diff-del { background-color: rgba(239, 68, 68, 0.16); color: #FCA5A5; }
     </style>
 </head>
 <body class="bg-studio-bgLight dark:bg-studio-bgDark h-screen flex flex-col overflow-hidden text-studio-textLight dark:text-studio-textDark transition-colors duration-200">
@@ -300,7 +335,15 @@
                 <i data-lucide="save" class="w-4 h-4"></i>
             </button>
 
-            <button id="btn-preview" class="hidden h-8 px-2.5 rounded-lg flex items-center space-x-1.5 text-[12px] font-medium bg-studio-accentLight/10 dark:bg-studio-accentDark/15 text-studio-accentLight dark:text-studio-accentDark hover:bg-studio-accentLight/20 dark:hover:bg-studio-accentDark/25 transition-colors" title="Toggle Markdown Preview (Alt+P)">
+            <button id="btn-outline" class="w-8 h-8 rounded-lg flex items-center justify-center text-studio-textMutedLight dark:text-studio-textMutedDark hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors" title="Document Outline (Ctrl+Shift+O)">
+                <i data-lucide="list-tree" class="w-4 h-4"></i>
+            </button>
+
+            <button id="btn-compare" class="w-8 h-8 rounded-lg flex items-center justify-center text-studio-textMutedLight dark:text-studio-textMutedDark hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors" title="Compare Tabs (Diff)">
+                <i data-lucide="git-compare" class="w-4 h-4"></i>
+            </button>
+
+            <button id="btn-preview" class="hidden h-8 px-2.5 rounded-lg flex items-center space-x-1.5 text-[12px] font-medium bg-studio-accentLight/10 dark:bg-studio-accentDark/15 text-studio-accentLight dark:text-studio-accentDark hover:bg-studio-accentLight/20 dark:hover:bg-studio-accentDark/25 transition-colors" title="Toggle Live Preview (Alt+P)">
                 <i data-lucide="columns-2" class="w-3.5 h-3.5" id="preview-icon"></i>
                 <span class="hidden sm:inline">Preview</span>
             </button>
@@ -338,6 +381,9 @@
                     <button id="btn-menu-cmd" class="w-full flex items-center justify-between px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors">
                         <span class="flex items-center"><i data-lucide="terminal" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark"></i> Command Palette</span>
                         <kbd>Ctrl+K</kbd>
+                    </button>
+                    <button id="btn-paper-mode" class="w-full flex items-center justify-between px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors">
+                        <span class="flex items-center"><i data-lucide="book-open" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark" id="paper-icon"></i> Warm Paper Mode</span>
                     </button>
                     <button id="btn-wrap" class="w-full flex items-center justify-between px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors">
                         <span class="flex items-center"><i data-lucide="wrap-text" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark" id="wrap-icon"></i> Word wrap</span>
@@ -391,8 +437,39 @@
 
     <!-- Main Workspace -->
     <main class="flex-grow relative overflow-hidden flex bg-studio-surfaceLight dark:bg-studio-surfaceDark rounded-xl mx-2 border border-studio-borderLight dark:border-studio-borderDark shadow-sm transition-colors">
+        <!-- Smart Document Outline Sidebar -->
+        <aside id="outline-sidebar" class="hidden w-60 h-full border-r border-studio-borderLight dark:border-studio-borderDark bg-studio-elevatedLight/60 dark:bg-studio-elevatedDark/40 flex-shrink-0 flex flex-col">
+            <div class="h-9 px-3 border-b border-studio-borderLight dark:border-studio-borderDark flex items-center justify-between flex-shrink-0">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-studio-textMutedLight dark:text-studio-textMutedDark">Outline</span>
+                <button id="btn-close-outline" class="p-1 rounded hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark text-studio-textMutedLight">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+            <div id="outline-list" class="flex-grow overflow-y-auto py-2 px-1.5 text-[12.5px] space-y-0.5"></div>
+        </aside>
+
         <div id="editor-wrapper" class="w-full h-full relative pt-1 min-w-[200px]">
             <textarea id="editor"></textarea>
+
+            <!-- Floating Selection Action Bar -->
+            <div id="selection-bar" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center space-x-1 px-2 py-1 rounded-xl bg-studio-surfaceLight/95 dark:bg-studio-elevatedDark/95 backdrop-blur-md border border-studio-borderLight dark:border-studio-borderDark shadow-studio dark:shadow-studio-dark text-[11.5px] font-medium">
+                <span id="sel-md-actions" class="hidden flex items-center space-x-0.5 border-r border-studio-borderLight dark:border-studio-borderDark pr-1 mr-0.5">
+                    <button data-sel-act="md-bold" class="px-2 py-1 rounded-lg hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark font-bold" title="Bold">B</button>
+                    <button data-sel-act="md-italic" class="px-2 py-1 rounded-lg hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark italic" title="Italic">I</button>
+                    <button data-sel-act="md-code" class="px-2 py-1 rounded-lg hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark font-mono" title="Inline Code">&lt;/&gt;</button>
+                </span>
+                <span id="sel-json-actions" class="hidden flex items-center space-x-0.5 border-r border-studio-borderLight dark:border-studio-borderDark pr-1 mr-0.5">
+                    <button data-sel-act="json-fmt" class="px-2 py-1 rounded-lg hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark text-amber-600 dark:text-amber-400">Format JSON</button>
+                    <button data-sel-act="json-min" class="px-2 py-1 rounded-lg hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark">Minify</button>
+                </span>
+                <button data-sel-act="b64" class="px-2 py-1 rounded-lg hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark">Base64</button>
+                <button data-sel-act="sort" class="px-2 py-1 rounded-lg hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark">Sort</button>
+                <button data-sel-act="upper" class="px-2 py-1 rounded-lg hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark">UPPER</button>
+                <button data-sel-act="lower" class="px-2 py-1 rounded-lg hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark">lower</button>
+                <button data-sel-act="copy" class="px-2 py-1 rounded-lg hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark text-studio-accentLight dark:text-studio-accentDark flex items-center space-x-1">
+                    <i data-lucide="copy" class="w-3 h-3"></i><span>Copy</span>
+                </button>
+            </div>
 
             <!-- Empty Tab Quick-Start Ghost Overlay -->
             <div id="empty-state" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-20 p-6">
@@ -475,10 +552,10 @@
         <!-- Draggable Split Resizer -->
         <div id="split-resizer" class="hidden bg-studio-borderLight dark:bg-studio-borderDark flex-shrink-0"></div>
 
-        <!-- Markdown & Mermaid Preview Pane -->
+        <!-- Live Preview Pane (Markdown + Mermaid + HTML + SVG) -->
         <div id="preview-pane" class="hidden w-1/2 h-full flex flex-col bg-studio-surfaceLight dark:bg-studio-surfaceDark min-w-[240px]">
             <div class="h-9 px-4 border-b border-studio-borderLight dark:border-studio-borderDark flex items-center justify-between flex-shrink-0 bg-studio-elevatedLight/60 dark:bg-studio-elevatedDark/40">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-studio-textMutedLight dark:text-studio-textMutedDark">Live Preview</span>
+                <span id="preview-mode-badge" class="text-[11px] font-semibold uppercase tracking-wider text-studio-textMutedLight dark:text-studio-textMutedDark">Live Preview</span>
                 <div class="flex items-center space-x-1">
                     <button id="btn-preview-expand" class="px-2 py-1 rounded text-[11px] font-medium text-studio-textMutedLight dark:text-studio-textMutedDark hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark flex items-center space-x-1" title="Toggle Full Preview">
                         <i data-lucide="maximize" class="w-3 h-3"></i>
@@ -488,9 +565,36 @@
                         <i data-lucide="copy" class="w-3 h-3"></i>
                         <span>Copy HTML</span>
                     </button>
+                    <button id="btn-export-html" class="px-2 py-1 rounded text-[11px] font-medium text-studio-textMutedLight dark:text-studio-textMutedDark hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark flex items-center space-x-1" title="Export Standalone HTML">
+                        <i data-lucide="download" class="w-3 h-3"></i>
+                        <span>Export</span>
+                    </button>
                 </div>
             </div>
             <div id="markdown-preview" class="flex-grow p-6 overflow-y-auto markdown-body max-w-none"></div>
+            <iframe id="html-preview-frame" sandbox="allow-scripts" class="hidden flex-grow w-full bg-white border-0"></iframe>
+            <div id="svg-preview-box" class="hidden flex-grow w-full p-6 overflow-auto flex items-center justify-center svg-checkerboard"></div>
+        </div>
+
+        <!-- Tab-to-Tab Diff Compare View -->
+        <div id="diff-view" class="hidden absolute inset-0 z-35 bg-studio-surfaceLight dark:bg-studio-surfaceDark flex flex-col">
+            <div class="h-10 px-4 border-b border-studio-borderLight dark:border-studio-borderDark flex items-center justify-between flex-shrink-0 bg-studio-elevatedLight/80 dark:bg-studio-elevatedDark/60">
+                <div class="flex items-center space-x-3 text-[12.5px]">
+                    <span class="font-semibold flex items-center space-x-1.5">
+                        <i data-lucide="git-compare" class="w-4 h-4 text-studio-accentLight dark:text-studio-accentDark"></i>
+                        <span>Compare:</span>
+                    </span>
+                    <span id="diff-left-name" class="font-mono px-2 py-0.5 rounded bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark"></span>
+                    <span class="text-studio-textMutedLight">vs</span>
+                    <span id="diff-right-name" class="font-mono px-2 py-0.5 rounded bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark"></span>
+                    <span id="diff-stats" class="font-mono text-[11.5px] ml-2"></span>
+                </div>
+                <button id="btn-close-diff" class="px-3 py-1 rounded-lg text-[12px] font-medium bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark flex items-center space-x-1.5">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    <span>Close Diff</span>
+                </button>
+            </div>
+            <div id="diff-output" class="flex-grow overflow-auto font-mono text-[12.5px] leading-relaxed p-2"></div>
         </div>
     </main>
 
@@ -636,8 +740,9 @@
 
             clearTimeout(renderTimeout);
             renderTimeout = setTimeout(() => {
-                if (isPreviewActive) updateMarkdownPreview();
-            }, 600);
+                if (isPreviewActive) updateLivePreview();
+                if (isOutlineOpen) updateOutline();
+            }, 450);
 
             if (!searchPanel.classList.contains('hidden')) {
                 clearTimeout(searchUpdateTimeout);
@@ -687,9 +792,18 @@
             saveSession();
         }
 
+        const closedTabsStack = [];
+        function isPreviewable(tab) {
+            if (!tab) return false;
+            if (tab.modeVal === 'markdown' || tab.modeVal === 'htmlmixed') return true;
+            if (tab.modeVal === 'xml' && (tab.name.toLowerCase().endsWith('.svg') || tab.doc.getValue().trim().startsWith('<svg'))) return true;
+            return false;
+        }
+
         function updatePreviewVisibility(modeVal) {
             const btnPreview = document.getElementById('btn-preview');
-            if (modeVal === 'markdown') {
+            const tab = getActiveTab();
+            if (isPreviewable(tab)) {
                 btnPreview.classList.remove('hidden');
             } else {
                 btnPreview.classList.add('hidden');
@@ -741,8 +855,9 @@
                 updatePreviewVisibility(tab.modeVal);
                 updateDocumentStats();
                 updateEmptyState();
+                updateOutline();
                 renderTabs();
-                if (isPreviewActive) updateMarkdownPreview();
+                if (isPreviewActive) updateLivePreview();
                 if (!searchPanel.classList.contains('hidden')) updateSearch();
             }
         }
@@ -784,6 +899,10 @@
             const tab = tabs[idx];
             if (!tab) return;
             const performClose = () => {
+                if (tab.doc.getValue().length > 0 || !tab.name.startsWith('Untitled')) {
+                    closedTabsStack.push({ name: tab.name, content: tab.doc.getValue(), modeVal: tab.modeVal, modeLabel: tab.modeLabel });
+                    if (closedTabsStack.length > 15) closedTabsStack.shift();
+                }
                 tabs.splice(idx, 1);
                 if (!tabs.length) createTab();
                 else if (activeTabId === id) switchTab(tabs[Math.max(0, idx - 1)].id);
@@ -1168,7 +1287,7 @@
                 editorWrapper.classList.remove('hidden');
                 previewPane.classList.remove('hidden');
                 splitResizer.classList.remove('hidden');
-                updateMarkdownPreview();
+                updateLivePreview();
             } else {
                 editorWrapper.style.width = '100%';
                 editorWrapper.classList.remove('hidden');
@@ -1177,7 +1296,35 @@
             }
             document.getElementById('preview-expand-label').textContent = 'Full';
             setTimeout(() => editor.refresh(), 100);
-            showToast(isPreviewActive ? "Markdown Preview enabled" : "Markdown Preview disabled");
+            showToast(isPreviewActive ? "Live Preview enabled" : "Live Preview disabled");
+        }
+
+        function updateLivePreview() {
+            if (!isPreviewActive) return;
+            const tab = getActiveTab();
+            if (!tab) return;
+            const mdBox = document.getElementById('markdown-preview');
+            const htmlFrame = document.getElementById('html-preview-frame');
+            const svgBox = document.getElementById('svg-preview-box');
+            const badge = document.getElementById('preview-mode-badge');
+
+            mdBox.classList.add('hidden');
+            htmlFrame.classList.add('hidden');
+            svgBox.classList.add('hidden');
+
+            if (tab.modeVal === 'htmlmixed') {
+                badge.textContent = 'HTML Sandbox';
+                htmlFrame.classList.remove('hidden');
+                htmlFrame.srcdoc = editor.getValue();
+            } else if (tab.modeVal === 'xml' && (tab.name.toLowerCase().endsWith('.svg') || editor.getValue().trim().startsWith('<svg'))) {
+                badge.textContent = 'SVG Canvas';
+                svgBox.classList.remove('hidden');
+                svgBox.innerHTML = editor.getValue();
+            } else {
+                badge.textContent = 'Markdown & Mermaid';
+                mdBox.classList.remove('hidden');
+                updateMarkdownPreview();
+            }
         }
 
         document.getElementById('btn-preview-expand').onclick = () => {
@@ -1198,13 +1345,29 @@
         };
 
         document.getElementById('btn-copy-html').onclick = async () => {
-            const html = document.getElementById('markdown-preview').innerHTML;
+            const tab = getActiveTab();
+            const html = (tab && tab.modeVal === 'markdown') ? document.getElementById('markdown-preview').innerHTML : editor.getValue();
             try {
                 await navigator.clipboard.writeText(html);
                 showToast("Rendered HTML copied");
             } catch {
                 showToast("Copy failed");
             }
+        };
+
+        document.getElementById('btn-export-html').onclick = () => {
+            const tab = getActiveTab();
+            if (!tab) return;
+            const body = tab.modeVal === 'markdown' ? document.getElementById('markdown-preview').innerHTML : editor.getValue();
+            const docHtml = tab.modeVal === 'htmlmixed' ? body : `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${tab.name}</title><style>body{font-family:system-ui,sans-serif;max-width:820px;margin:40px auto;padding:0 20px;line-height:1.65;color:#111827}pre{background:#f4f5f7;padding:14px;border-radius:8px;overflow:auto}code{font-family:monospace}blockquote{border-left:3px solid #2563eb;padding-left:16px;color:#4b5563}</style></head><body>${body}</body></html>`;
+            const blob = new Blob([docHtml], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = tab.name.replace(/\.[^.]+$/, '') + '.html';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Exported standalone HTML");
         };
 
         // Split Resizer Drag Logic
@@ -1537,12 +1700,16 @@
             const list = [
                 { group: 'File', label: 'New Tab', shortcut: 'Ctrl+M', icon: 'file-plus', action: () => createTab() },
                 { group: 'File', label: 'Open File...', shortcut: 'Ctrl+O', icon: 'folder-open', action: openFile },
+                { group: 'File', label: 'Reopen Closed Tab', shortcut: 'Ctrl+Shift+T', icon: 'history', action: reopenClosedTab },
                 { group: 'File', label: 'Save File', shortcut: 'Ctrl+S', icon: 'save', action: saveFile },
                 { group: 'File', label: 'Save File As...', shortcut: 'Ctrl+Shift+S', icon: 'download', action: saveFileAs },
                 { group: 'File', label: 'Rename Active File', icon: 'edit-3', action: renameActiveTab },
                 { group: 'File', label: 'File Inspector', icon: 'info', action: showFileInspector },
+                { group: 'View', label: 'Toggle Document Outline', shortcut: 'Ctrl+Shift+O', icon: 'list-tree', action: toggleOutline },
+                { group: 'View', label: 'Compare Tabs (Diff View)', icon: 'git-compare', action: openCompareModal },
                 { group: 'View', label: 'Toggle Zen Focus Mode', shortcut: 'Alt+Enter', icon: 'maximize-2', action: toggleZenMode },
                 { group: 'View', label: 'Toggle Dark / Light Theme', icon: 'moon', action: toggleTheme },
+                { group: 'View', label: 'Toggle Warm Paper Mode', icon: 'book-open', action: togglePaperMode },
                 { group: 'View', label: 'Toggle Word Wrap', shortcut: 'Alt+Z', icon: 'wrap-text', action: toggleWordWrap },
                 { group: 'View', label: 'Find & Replace', shortcut: 'Ctrl+F', icon: 'search', action: () => openSearchPanel(true) },
                 { group: 'View', label: 'Zoom In', shortcut: 'Ctrl++', icon: 'zoom-in', action: zoomIn },
@@ -1561,8 +1728,8 @@
                 { group: 'Snippets', label: 'Insert Markdown Table', icon: 'table', action: () => insertSample('table') },
             ];
             const activeTab = getActiveTab();
-            if (activeTab && activeTab.modeVal === 'markdown') {
-                list.unshift({ group: 'View', label: 'Toggle Markdown Live Preview', shortcut: 'Alt+P', icon: 'columns-2', action: togglePreview });
+            if (isPreviewable(activeTab)) {
+                list.unshift({ group: 'View', label: 'Toggle Live Preview', shortcut: 'Alt+P', icon: 'columns-2', action: togglePreview });
             }
             tabs.forEach(t => {
                 list.push({ group: 'Switch Tab', label: `Tab: ${t.name}`, icon: 'file-text', action: () => switchTab(t.id) });
@@ -1649,12 +1816,207 @@
             }
         }
 
+        // Warm Paper Mode & Reopen Closed Tab
+        let isPaperMode = false;
+        function togglePaperMode() {
+            isPaperMode = !isPaperMode;
+            document.body.classList.toggle('paper-mode', isPaperMode);
+            document.getElementById('paper-icon').classList.toggle('text-studio-accentLight', isPaperMode);
+            showToast(isPaperMode ? "Warm Paper mode enabled" : "Warm Paper mode disabled");
+        }
+        function reopenClosedTab() {
+            const last = closedTabsStack.pop();
+            if (!last) { showToast("No recently closed tabs"); return; }
+            createTab(last.name, last.content, null);
+            const t = getActiveTab();
+            if (t) updateTabLanguage(t, last.modeVal, last.modeLabel);
+            showToast(`Reopened ${last.name}`);
+        }
+
+        // Smart Document Outline
+        let isOutlineOpen = false;
+        const outlineSidebar = document.getElementById('outline-sidebar');
+        const outlineList = document.getElementById('outline-list');
+
+        function toggleOutline() {
+            isOutlineOpen = !isOutlineOpen;
+            outlineSidebar.classList.toggle('hidden', !isOutlineOpen);
+            document.getElementById('btn-outline').classList.toggle('bg-studio-accentLight/15', isOutlineOpen);
+            document.getElementById('btn-outline').classList.toggle('text-studio-accentLight', isOutlineOpen);
+            document.getElementById('btn-outline').classList.toggle('dark:text-studio-accentDark', isOutlineOpen);
+            if (isOutlineOpen) updateOutline();
+            setTimeout(() => editor.refresh(), 50);
+        }
+
+        function updateOutline() {
+            if (!isOutlineOpen) return;
+            const tab = getActiveTab();
+            if (!tab) return;
+            const lines = editor.getValue().split('\n');
+            const items = [];
+            const mode = tab.modeVal;
+
+            lines.forEach((line, idx) => {
+                if (mode === 'markdown') {
+                    const m = line.match(/^(#{1,4})\s+(.+)/);
+                    if (m) items.push({ line: idx, level: m[1].length - 1, label: m[2].trim(), tag: `H${m[1].length}` });
+                } else if (mode === 'application/json') {
+                    const m = line.match(/^(\s{0,4})"([^"]+)"\s*:/);
+                    if (m) items.push({ line: idx, level: m[1].length > 0 ? 1 : 0, label: m[2], tag: '{}' });
+                } else if (mode === 'javascript' || mode === 'clike') {
+                    const m = line.match(/^\s*(?:export\s+)?(?:async\s+)?(?:function\s+(\w+)|class\s+(\w+)|(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s*)?\([^)]*\)\s*=>)/);
+                    if (m) items.push({ line: idx, level: 0, label: m[1] || m[2] || m[3], tag: m[2] ? 'class' : 'fn' });
+                } else if (mode === 'python') {
+                    const m = line.match(/^(\s*)(?:def|class)\s+(\w+)/);
+                    if (m) items.push({ line: idx, level: m[1].length > 0 ? 1 : 0, label: m[2], tag: line.includes('class ') ? 'cls' : 'def' });
+                } else if (mode === 'css') {
+                    const m = line.match(/^([.#@][a-zA-Z0-9_-][^{]*)\{/);
+                    if (m) items.push({ line: idx, level: 0, label: m[1].trim(), tag: 'css' });
+                }
+            });
+
+            outlineList.innerHTML = '';
+            if (items.length === 0) {
+                outlineList.innerHTML = `<div class="px-3 py-6 text-center text-[12px] text-studio-textMutedLight dark:text-studio-textMutedDark">No symbols or headings found</div>`;
+                return;
+            }
+            items.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left px-2 py-1.5 rounded-lg hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark flex items-center justify-between transition-colors group';
+                btn.style.paddingLeft = `${8 + item.level * 12}px`;
+                btn.innerHTML = `<span class="truncate">${item.label}</span><span class="text-[10px] font-mono opacity-45 group-hover:opacity-80 ml-2 flex-shrink-0">${item.tag}</span>`;
+                btn.onclick = () => {
+                    editor.setCursor({ line: item.line, ch: 0 });
+                    editor.scrollIntoView({ line: item.line, ch: 0 }, 120);
+                    editor.addLineClass(item.line, 'background', 'cm-flash-line');
+                    setTimeout(() => editor.removeLineClass(item.line, 'background', 'cm-flash-line'), 700);
+                    editor.focus();
+                };
+                outlineList.appendChild(btn);
+            });
+        }
+
+        // Floating Selection Action Bar
+        const selectionBar = document.getElementById('selection-bar');
+        function updateSelectionBar() {
+            const sel = editor.getSelection();
+            if (!sel || sel.length === 0) {
+                selectionBar.classList.add('hidden');
+                return;
+            }
+            const tab = getActiveTab();
+            document.getElementById('sel-md-actions').classList.toggle('hidden', !(tab && tab.modeVal === 'markdown'));
+            let isJson = false;
+            if (sel.trim().startsWith('{') || sel.trim().startsWith('[')) {
+                try { JSON.parse(sel); isJson = true; } catch {}
+            }
+            document.getElementById('sel-json-actions').classList.toggle('hidden', !isJson);
+            selectionBar.classList.remove('hidden');
+        }
+        editor.on('cursorActivity', updateSelectionBar);
+
+        selectionBar.querySelectorAll('[data-sel-act]').forEach(btn => {
+            btn.addEventListener('mousedown', (e) => e.preventDefault());
+            btn.addEventListener('click', async () => {
+                const act = btn.getAttribute('data-sel-act');
+                const sel = editor.getSelection();
+                if (!sel) return;
+                if (act === 'md-bold') editor.replaceSelection(`**${sel}**`);
+                else if (act === 'md-italic') editor.replaceSelection(`*${sel}*`);
+                else if (act === 'md-code') editor.replaceSelection(`\`${sel}\``);
+                else if (act === 'json-fmt') formatJSON();
+                else if (act === 'json-min') minifyJSON();
+                else if (act === 'b64') encodeB64();
+                else if (act === 'sort') sortLines();
+                else if (act === 'upper') transformCase('upper');
+                else if (act === 'lower') transformCase('lower');
+                else if (act === 'copy') { await navigator.clipboard.writeText(sel); showToast("Selection copied"); }
+                updateSelectionBar();
+            });
+        });
+
+        // Tab-to-Tab Diff Compare View
+        const diffView = document.getElementById('diff-view');
+        function computeLineDiff(aLines, bLines) {
+            const m = aLines.length, n = bLines.length;
+            if (m * n > 250000) {
+                return aLines.map(l => ({ type: 'del', text: l })).concat(bLines.map(l => ({ type: 'add', text: l })));
+            }
+            const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+            for (let i = m - 1; i >= 0; i--) {
+                for (let j = n - 1; j >= 0; j--) {
+                    dp[i][j] = aLines[i] === bLines[j] ? 1 + dp[i + 1][j + 1] : Math.max(dp[i + 1][j], dp[i][j + 1]);
+                }
+            }
+            const res = [];
+            let i = 0, j = 0;
+            while (i < m && j < n) {
+                if (aLines[i] === bLines[j]) { res.push({ type: 'eq', text: aLines[i] }); i++; j++; }
+                else if (dp[i + 1][j] >= dp[i][j + 1]) { res.push({ type: 'del', text: aLines[i] }); i++; }
+                else { res.push({ type: 'add', text: bLines[j] }); j++; }
+            }
+            while (i < m) res.push({ type: 'del', text: aLines[i++] });
+            while (j < n) res.push({ type: 'add', text: bLines[j++] });
+            return res;
+        }
+
+        function openCompareModal() {
+            if (tabs.length < 2) { showToast("Open at least 2 tabs to compare"); return; }
+            const active = getActiveTab();
+            const others = tabs.filter(t => t.id !== active.id);
+            const optionsHtml = others.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+            showDialog({
+                title: 'Compare Tabs',
+                desc: `Compare "${active.name}" against:`,
+                bodyHtml: `<select id="compare-target" class="w-full px-3 py-2 rounded-lg bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark text-[13.5px] outline-none">${optionsHtml}</select>`,
+                buttons: [
+                    { label: 'Cancel', onClick: closeDialog },
+                    {
+                        label: 'Compare',
+                        className: 'px-3.5 py-1.5 rounded-lg text-[13px] font-medium bg-studio-accentLight dark:bg-studio-accentDark text-white dark:text-studio-bgDark hover:opacity-90',
+                        onClick: () => {
+                            const targetId = document.getElementById('compare-target').value;
+                            const target = tabs.find(t => t.id === targetId);
+                            closeDialog();
+                            if (target) renderDiffView(active, target);
+                        }
+                    }
+                ]
+            });
+        }
+
+        function renderDiffView(leftTab, rightTab) {
+            document.getElementById('diff-left-name').textContent = leftTab.name;
+            document.getElementById('diff-right-name').textContent = rightTab.name;
+            const ops = computeLineDiff(leftTab.doc.getValue().split('\n'), rightTab.doc.getValue().split('\n'));
+            let adds = 0, dels = 0;
+            const out = document.getElementById('diff-output');
+            out.innerHTML = '';
+            ops.forEach((op, idx) => {
+                if (op.type === 'add') adds++;
+                if (op.type === 'del') dels++;
+                const row = document.createElement('div');
+                const cls = op.type === 'add' ? 'diff-add' : (op.type === 'del' ? 'diff-del' : 'opacity-75');
+                const prefix = op.type === 'add' ? '+' : (op.type === 'del' ? '-' : ' ');
+                row.className = `px-3 py-0.5 whitespace-pre-wrap break-all flex ${cls}`;
+                row.innerHTML = `<span class="w-8 flex-shrink-0 select-none opacity-50">${idx + 1}</span><span class="w-5 flex-shrink-0 select-none font-bold">${prefix}</span><span>${op.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') || ' '}</span>`;
+                out.appendChild(row);
+            });
+            document.getElementById('diff-stats').innerHTML = `<span class="text-emerald-500">+${adds}</span> <span class="text-red-500 ml-1">-${dels}</span>`;
+            diffView.classList.remove('hidden');
+        }
+        document.getElementById('btn-close-diff').onclick = () => diffView.classList.add('hidden');
+
         // Quick-Start & Button Bindings
         document.getElementById('btn-new').onclick = () => createTab();
         document.getElementById('btn-open').onclick = openFile;
         document.getElementById('btn-save').onclick = saveFile;
         document.getElementById('btn-saveas').onclick = saveFileAs;
         document.getElementById('btn-theme').onclick = toggleTheme;
+        document.getElementById('btn-paper-mode').onclick = togglePaperMode;
+        document.getElementById('btn-outline').onclick = toggleOutline;
+        document.getElementById('btn-close-outline').onclick = toggleOutline;
+        document.getElementById('btn-compare').onclick = openCompareModal;
         document.getElementById('btn-wrap').onclick = toggleWordWrap;
         document.getElementById('footer-btn-wrap').onclick = toggleWordWrap;
         document.getElementById('btn-search').onclick = () => openSearchPanel();
@@ -1690,7 +2052,8 @@
                 switch (e.key.toLowerCase()) {
                     case 'k': e.preventDefault(); cmdModal.classList.contains('hidden') ? openCommandPalette() : closeCommandPalette(); break;
                     case 's': e.preventDefault(); e.shiftKey ? saveFileAs() : saveFile(); break;
-                    case 'o': e.preventDefault(); openFile(); break;
+                    case 'o': e.preventDefault(); e.shiftKey ? toggleOutline() : openFile(); break;
+                    case 't': if (e.shiftKey) { e.preventDefault(); reopenClosedTab(); } break;
                     case 'm': e.preventDefault(); createTab(); break;
                     case 'f': e.preventDefault(); openSearchPanel(); break;
                     case 'h': e.preventDefault(); openSearchPanel(true); break;
@@ -1704,6 +2067,7 @@
             } else if (e.key === 'Escape') {
                 if (!cmdModal.classList.contains('hidden')) closeCommandPalette();
                 else if (!dialogModal.classList.contains('hidden')) closeDialog();
+                else if (!diffView.classList.contains('hidden')) diffView.classList.add('hidden');
                 else if (isZenMode) toggleZenMode();
             }
         });
