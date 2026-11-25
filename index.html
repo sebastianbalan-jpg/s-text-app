@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#F0F4F9" id="meta-theme-color">
-    <title>S-Text Editor</title>
-    
+    <meta name="description" content="S-Text Editor — A fast, offline-capable studio for code, prose, Markdown, and interactive Mermaid diagrams.">
+    <meta name="theme-color" content="#F4F5F7" id="meta-theme-color">
+    <title>S-Text Studio</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <link rel="icon" type="image/svg+xml" href="icon.svg">
     <link rel="apple-touch-icon" href="icon-192.png">
@@ -21,32 +22,33 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
                         mono: ['"JetBrains Mono"', 'monospace'],
                     },
                     colors: {
-                        gemini: {
-                            bgLight: '#F0F4F9',
+                        studio: {
+                            bgLight: '#F4F5F7',
                             surfaceLight: '#FFFFFF',
-                            textLight: '#1F1F1F',
-                            textMutedLight: '#444746',
-                            borderLight: '#E3E3E3',
-                            hoverLight: '#E1E5EA',
-                            primaryLight: '#0B57D0',
-                            red: '#ea4335',
-                            bgDark: '#131314',
-                            surfaceDark: '#1E1F20',
-                            surfaceElevatedDark: '#282A2C',
-                            textDark: '#E3E3E3',
-                            textMutedDark: '#C4C7C5',
-                            borderDark: '#444746',
-                            hoverDark: '#333538',
-                            primaryDark: '#A8C7FA',
+                            elevatedLight: '#F9FAFB',
+                            textLight: '#111827',
+                            textMutedLight: '#6B7280',
+                            borderLight: '#E5E7EB',
+                            hoverLight: '#EAECEF',
+                            accentLight: '#2563EB',
+                            danger: '#EF4444',
+                            bgDark: '#0D0F12',
+                            surfaceDark: '#14171C',
+                            elevatedDark: '#1C2028',
+                            textDark: '#F3F4F6',
+                            textMutedDark: '#9CA3AF',
+                            borderDark: '#262B35',
+                            hoverDark: '#232832',
+                            accentDark: '#60A5FA',
                         }
                     },
                     boxShadow: {
-                        'm3': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-                        'm3-dark': '0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3)',
+                        'studio': '0 10px 30px -10px rgba(0, 0, 0, 0.12), 0 4px 10px -4px rgba(0, 0, 0, 0.06)',
+                        'studio-dark': '0 18px 40px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06)',
                     }
                 }
             }
@@ -56,7 +58,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/material-darker.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
-    
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/javascript/javascript.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/xml/xml.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/css/css.min.js"></script>
@@ -93,282 +95,476 @@
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
-        body { font-family: 'Inter', sans-serif; }
-        
-        .CodeMirror { 
-            height: 100%; 
-            font-family: 'JetBrains Mono', monospace; 
-            font-size: 14px; 
-            background-color: transparent;
-            line-height: 1.6;
-        }
-        .CodeMirror-gutters { border-right: 1px solid transparent; background-color: transparent; }
-        .CodeMirror-foldgutter { width: 16px; background: transparent; }
-        .CodeMirror-foldgutter-open, .CodeMirror-foldgutter-folded { color: #C4C7C5; cursor: pointer; display: flex; align-items: center; justify-content: center; height: 100%; }
-        .CodeMirror-foldgutter-open:after { content: "\2212"; font-weight: 500; font-size: 14px; }
-        .CodeMirror-foldgutter-folded:after { content: "\002B"; font-weight: 500; font-size: 14px; }
-        
-        .CodeMirror-activeline-background { background: rgba(0, 0, 0, 0.03) !important; }
-        .dark .CodeMirror-activeline-background { background: rgba(255, 255, 255, 0.03) !important; }
+        body { font-family: 'Inter', system-ui, sans-serif; }
 
-        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        .CodeMirror {
+            height: 100%;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            background-color: transparent !important;
+            line-height: 1.65;
+        }
+        .CodeMirror-gutters {
+            border-right: 1px solid rgba(0,0,0,0.05) !important;
+            background-color: transparent !important;
+            padding-right: 4px;
+        }
+        .dark .CodeMirror-gutters {
+            border-right: 1px solid rgba(255,255,255,0.05) !important;
+        }
+        .CodeMirror-linenumber { color: #9CA3AF !important; font-size: 12px; }
+        .dark .CodeMirror-linenumber { color: #525B6B !important; }
+        .CodeMirror-foldgutter { width: 16px; background: transparent; }
+        .CodeMirror-foldgutter-open, .CodeMirror-foldgutter-folded {
+            color: #9CA3AF; cursor: pointer; display: flex; align-items: center; justify-content: center; height: 100%;
+        }
+        .CodeMirror-foldgutter-open:after { content: "\2212"; font-weight: 500; font-size: 13px; }
+        .CodeMirror-foldgutter-folded:after { content: "\002B"; font-weight: 500; font-size: 13px; }
+
+        .CodeMirror-activeline-background { background: rgba(37, 99, 235, 0.04) !important; }
+        .dark .CodeMirror-activeline-background { background: rgba(96, 165, 250, 0.06) !important; }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background-color: rgba(150, 150, 150, 0.3); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
-        ::-webkit-scrollbar-thumb:hover { background-color: rgba(150, 150, 150, 0.5); }
-        .dark ::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, 0.2); }
+        ::-webkit-scrollbar-thumb { background-color: rgba(150, 150, 150, 0.28); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background-color: rgba(150, 150, 150, 0.48); }
+        .dark ::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, 0.16); }
+        .dark ::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.28); }
 
         #tab-bar { -ms-overflow-style: none; scrollbar-width: none; }
         #tab-bar::-webkit-scrollbar { display: none; }
 
-        .cm-search-highlight { background-color: rgba(251, 188, 4, 0.3); border-radius: 4px; }
-        .cm-search-active { background-color: rgba(251, 188, 4, 0.6); border-radius: 4px; }
+        .cm-search-highlight { background-color: rgba(245, 158, 11, 0.28); border-radius: 3px; }
+        .cm-search-active { background-color: rgba(245, 158, 11, 0.62); border-radius: 3px; outline: 1px solid rgba(217, 119, 6, 0.8); }
+
+        /* Zen Mode */
+        body.zen-mode header,
+        body.zen-mode footer {
+            display: none !important;
+        }
+        body.zen-mode main {
+            margin: 0 !important;
+            border-radius: 0 !important;
+            border: none !important;
+        }
+        body.zen-mode .zen-editor-pad .CodeMirror-lines {
+            max-width: 820px;
+            margin: 0 auto;
+        }
 
         /* Custom Markdown Styling */
-        .markdown-body { color: #1F1F1F; font-family: 'Inter', sans-serif; font-size: 14.5px; line-height: 1.6; }
-        .dark .markdown-body { color: #E3E3E3; }
-        
-        .markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4 { color: #1F1F1F; margin-top: 1.5em; margin-bottom: 0.5em; font-weight: 600; }
-        .dark .markdown-body h1, .dark .markdown-body h2, .dark .markdown-body h3, .dark .markdown-body h4 { color: #E3E3E3; }
-        
-        .markdown-body h1 { font-size: 2em; border-bottom: 1px solid #e1e3e1; padding-bottom: 0.3em; }
-        .dark .markdown-body h1 { border-color: #444746; }
-        .markdown-body h2 { font-size: 1.5em; border-bottom: 1px solid #e1e3e1; padding-bottom: 0.3em; }
-        .dark .markdown-body h2 { border-color: #444746; }
-        .markdown-body h3 { font-size: 1.25em; }
-        
-        .markdown-body p, .markdown-body ul, .markdown-body ol { margin-top: 0; margin-bottom: 16px; color: #444746; }
-        .dark .markdown-body p, .dark .markdown-body ul, .dark .markdown-body ol { color: #C4C7C5; }
-        
-        .markdown-body a { color: #0B57D0; text-decoration: none; }
-        .markdown-body a:hover { text-decoration: underline; }
-        .dark .markdown-body a { color: #A8C7FA; }
-        
-        .markdown-body ul, .markdown-body ol { padding-left: 2em; list-style-type: disc; }
-        .markdown-body ol { list-style-type: decimal; }
-        .markdown-body li + li { margin-top: 0.25em; }
-        
-        .markdown-body pre { background-color: #f0f4f9; padding: 16px; overflow: auto; border-radius: 8px; margin-bottom: 16px; }
-        .dark .markdown-body pre { background-color: #1E1F20; border: 1px solid #444746; }
-        
-        .markdown-body code { font-family: 'JetBrains Mono', monospace; background-color: #f0f4f9; padding: 0.2em 0.4em; border-radius: 4px; font-size: 85%; color: #d73a49; }
-        .dark .markdown-body code { background-color: #1E1F20; color: #ff7b72; border: 1px solid #444746; }
-        
-        .markdown-body pre code { padding: 0; background-color: transparent; color: #444746; border: none; font-size: 13.5px; }
-        .dark .markdown-body pre code { color: #C4C7C5; }
-        
-        .markdown-body blockquote { border-left: 4px solid #e1e3e1; padding-left: 16px; margin-left: 0; margin-right: 0; color: #444746; font-style: italic; }
-        .dark .markdown-body blockquote { border-color: #444746; color: #C4C7C5; }
-        
-        .markdown-body table { border-collapse: collapse; width: 100%; margin-bottom: 16px; border-radius: 8px; overflow: hidden; }
-        .markdown-body table th, .markdown-body table td { padding: 10px 16px; border: 1px solid #e1e3e1; text-align: left; }
-        .dark .markdown-body table th, .dark .markdown-body table td { border-color: #444746; }
-        .markdown-body table th { background-color: #f0f4f9; font-weight: 600; }
-        .dark .markdown-body table th { background-color: #1E1F20; }
-        
-        .markdown-body hr { height: 1px; padding: 0; margin: 24px 0; background-color: #e1e3e1; border: 0; }
-        .dark .markdown-body hr { background-color: #444746; }
-        
-        #graph-tooltip {
-            position: absolute; display: none; background: #2b2b2b;
-            color: #fff; padding: 12px 16px; border-radius: 8px; font-size: 13px;
-            font-weight: 400; z-index: 1000; pointer-events: none; 
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-            max-width: 300px; border: 1px solid rgba(255,255,255,0.1);
-        }
-        .dark #graph-tooltip { background: #E3E3E3; color: #1F1F1F; border-color: rgba(0,0,0,0.1); }
+        .markdown-body { color: #111827; font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.7; }
+        .dark .markdown-body { color: #E5E7EB; }
 
-        /* Mermaid Graph Styling Optimization */
+        .markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4 { color: #111827; margin-top: 1.5em; margin-bottom: 0.6em; font-weight: 600; letter-spacing: -0.015em; }
+        .dark .markdown-body h1, .dark .markdown-body h2, .dark .markdown-body h3, .dark .markdown-body h4 { color: #F9FAFB; }
+
+        .markdown-body h1 { font-size: 1.9em; border-bottom: 1px solid #E5E7EB; padding-bottom: 0.35em; }
+        .dark .markdown-body h1 { border-color: #262B35; }
+        .markdown-body h2 { font-size: 1.45em; border-bottom: 1px solid #E5E7EB; padding-bottom: 0.3em; }
+        .dark .markdown-body h2 { border-color: #262B35; }
+        .markdown-body h3 { font-size: 1.2em; }
+
+        .markdown-body p, .markdown-body ul, .markdown-body ol { margin-top: 0; margin-bottom: 16px; color: #374151; }
+        .dark .markdown-body p, .dark .markdown-body ul, .dark .markdown-body ol { color: #D1D5DB; }
+
+        .markdown-body a { color: #2563EB; text-decoration: none; font-weight: 500; }
+        .markdown-body a:hover { text-decoration: underline; }
+        .dark .markdown-body a { color: #60A5FA; }
+
+        .markdown-body ul, .markdown-body ol { padding-left: 1.75em; list-style-type: disc; }
+        .markdown-body ol { list-style-type: decimal; }
+        .markdown-body li + li { margin-top: 0.3em; }
+
+        .markdown-body pre { background-color: #F4F5F7; padding: 14px 16px; overflow: auto; border-radius: 10px; margin-bottom: 16px; border: 1px solid #E5E7EB; }
+        .dark .markdown-body pre { background-color: #0D0F12; border: 1px solid #262B35; }
+
+        .markdown-body code { font-family: 'JetBrains Mono', monospace; background-color: #F4F5F7; padding: 0.18em 0.42em; border-radius: 5px; font-size: 86%; color: #DC2626; }
+        .dark .markdown-body code { background-color: #1C2028; color: #FCA5A5; border: 1px solid #262B35; }
+
+        .markdown-body pre code { padding: 0; background-color: transparent; color: #1F2937; border: none; font-size: 13.5px; }
+        .dark .markdown-body pre code { color: #E5E7EB; }
+
+        .markdown-body blockquote { border-left: 3px solid #2563EB; padding-left: 16px; margin: 0 0 16px 0; color: #4B5563; font-style: italic; }
+        .dark .markdown-body blockquote { border-color: #60A5FA; color: #9CA3AF; }
+
+        .markdown-body table { border-collapse: collapse; width: 100%; margin-bottom: 16px; border-radius: 8px; overflow: hidden; }
+        .markdown-body table th, .markdown-body table td { padding: 10px 14px; border: 1px solid #E5E7EB; text-align: left; }
+        .dark .markdown-body table th, .dark .markdown-body table td { border-color: #262B35; }
+        .markdown-body table th { background-color: #F9FAFB; font-weight: 600; }
+        .dark .markdown-body table th { background-color: #1C2028; }
+
+        .markdown-body hr { height: 1px; padding: 0; margin: 24px 0; background-color: #E5E7EB; border: 0; }
+        .dark .markdown-body hr { background-color: #262B35; }
+
+        #graph-tooltip {
+            position: absolute; display: none; background: #111827;
+            color: #F9FAFB; padding: 10px 14px; border-radius: 10px; font-size: 12.5px;
+            font-weight: 400; z-index: 1000; pointer-events: none;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            max-width: 280px; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .dark #graph-tooltip { background: #F3F4F6; color: #111827; border-color: rgba(0,0,0,0.1); }
+
+        /* Mermaid Graph Canvas */
         .mermaid {
-            width: 100%; 
-            height: 85vh; /* Massive canvas taking up 95% of preview area */
+            width: 100%;
+            height: 75vh;
             margin: 16px 0;
             position: relative;
         }
         .mermaid svg {
-            width: 100% !important; height: 100% !important; max-width: none !important; 
-            border: 1px solid #e1e3e1; border-radius: 12px; background-color: #fafcff; 
+            width: 100% !important; height: 100% !important; max-width: none !important;
+            border: 1px solid #E5E7EB; border-radius: 12px; background-color: #FAFAFC;
         }
-        .dark .mermaid svg { background-color: #1E1F20; border-color: #444746; }
-        
-        .mermaid .node:hover, .mermaid .actor:hover { opacity: 0.85; stroke: #0b57d0 !important; stroke-width: 3px !important; }
-        .dark .mermaid .node:hover, .dark .mermaid .actor:hover { stroke: #A8C7FA !important; }
+        .dark .mermaid svg { background-color: #0D0F12; border-color: #262B35; }
 
-        .bg-gemini-gradient { background: linear-gradient(135deg, #4285F4, #9B72CB, #D96570); }
+        .mermaid .node:hover, .mermaid .actor:hover { opacity: 0.88; stroke: #2563EB !important; stroke-width: 2.5px !important; }
+        .dark .mermaid .node:hover, .dark .mermaid .actor:hover { stroke: #60A5FA !important; }
+
+        /* Split Resizer */
+        #split-resizer {
+            width: 5px;
+            cursor: col-resize;
+            transition: background-color 0.15s ease;
+        }
+        #split-resizer:hover, #split-resizer.dragging {
+            background-color: #2563EB;
+        }
+        .dark #split-resizer:hover, .dark #split-resizer.dragging {
+            background-color: #60A5FA;
+        }
+
+        kbd {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 5px;
+            border: 1px solid rgba(156, 163, 175, 0.35);
+            background: rgba(156, 163, 175, 0.12);
+        }
     </style>
 </head>
-<body class="bg-gemini-bgLight dark:bg-gemini-bgDark h-screen flex flex-col overflow-hidden text-gemini-textLight dark:text-gemini-textDark transition-colors duration-300">
-    
+<body class="bg-studio-bgLight dark:bg-studio-bgDark h-screen flex flex-col overflow-hidden text-studio-textLight dark:text-studio-textDark transition-colors duration-200">
+
     <div id="graph-tooltip"></div>
 
-    <header class="bg-gemini-bgLight dark:bg-gemini-bgDark h-16 flex items-center justify-between px-5 flex-shrink-0 select-none">
-        <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 bg-gemini-gradient rounded-xl flex items-center justify-center text-white shadow-sm">
-                <i data-lucide="sparkles" class="w-5 h-5"></i>
+    <!-- Drag & Drop File Overlay -->
+    <div id="drop-overlay" class="hidden fixed inset-0 z-[120] bg-studio-accentLight/10 dark:bg-studio-accentDark/10 backdrop-blur-sm border-2 border-dashed border-studio-accentLight dark:border-studio-accentDark m-3 rounded-2xl flex items-center justify-center pointer-events-none">
+        <div class="bg-studio-surfaceLight dark:bg-studio-elevatedDark px-8 py-6 rounded-2xl shadow-studio dark:shadow-studio-dark flex flex-col items-center space-y-2 border border-studio-borderLight dark:border-studio-borderDark">
+            <div class="w-12 h-12 rounded-xl bg-studio-accentLight/10 dark:bg-studio-accentDark/15 flex items-center justify-center text-studio-accentLight dark:text-studio-accentDark">
+                <i data-lucide="file-up" class="w-6 h-6"></i>
             </div>
-            <span class="font-semibold text-[18px] tracking-tight hidden sm:inline-block bg-clip-text text-transparent bg-gradient-to-r from-gray-800 to-gray-500 dark:from-gray-100 dark:to-gray-400">S-Text</span>
+            <p class="text-[15px] font-semibold">Drop files to open in S-Text</p>
+            <p class="text-[12px] text-studio-textMutedLight dark:text-studio-textMutedDark">Supports code, markdown, JSON, YAML, and plain text</p>
+        </div>
+    </div>
+
+    <!-- Zen Mode Exit Pill -->
+    <button id="btn-exit-zen" class="hidden fixed top-3 right-4 z-[90] px-3 py-1.5 rounded-full bg-studio-surfaceLight/90 dark:bg-studio-elevatedDark/90 backdrop-blur border border-studio-borderLight dark:border-studio-borderDark shadow-studio text-[12px] font-medium text-studio-textMutedLight dark:text-studio-textMutedDark hover:text-studio-textLight dark:hover:text-studio-textDark items-center space-x-1.5 transition-all opacity-60 hover:opacity-100">
+        <i data-lucide="minimize-2" class="w-3.5 h-3.5"></i>
+        <span>Exit Zen</span>
+        <kbd>Esc</kbd>
+    </button>
+
+    <!-- Unified Studio Header: Brand + Tabs + Command Actions -->
+    <header class="bg-studio-bgLight dark:bg-studio-bgDark h-12 flex items-center justify-between px-3 flex-shrink-0 select-none gap-2">
+        <!-- Brand Mark -->
+        <div class="flex items-center space-x-2.5 flex-shrink-0 pl-1">
+            <div class="w-7 h-7 rounded-lg bg-studio-textLight dark:bg-studio-textDark text-studio-surfaceLight dark:text-studio-bgDark flex items-center justify-center shadow-sm font-mono font-bold text-[13px] tracking-tighter">
+                S_
+            </div>
+            <h1 class="font-semibold text-[14px] tracking-tight hidden md:block">S-Text</h1>
         </div>
 
-        <div class="flex items-center space-x-1.5 bg-gemini-surfaceLight dark:bg-gemini-surfaceDark p-1.5 rounded-full shadow-sm border border-gemini-borderLight/50 dark:border-gemini-borderDark/30">
-            <button id="btn-new" class="p-2 rounded-full text-gemini-textMutedLight dark:text-gemini-textMutedDark hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-all duration-200" title="New File (Ctrl+M)">
-                <i data-lucide="file-plus" class="w-5 h-5"></i>
+        <!-- Integrated Tab Strip -->
+        <div class="flex-grow flex items-center min-w-0 overflow-hidden">
+            <div id="tab-bar" class="flex overflow-x-auto items-center space-x-1 py-1 pr-2"></div>
+            <button id="btn-new" class="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-studio-textMutedLight dark:text-studio-textMutedDark hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark hover:text-studio-textLight dark:hover:text-studio-textDark transition-colors" title="New Tab (Ctrl+M)">
+                <i data-lucide="plus" class="w-4 h-4"></i>
             </button>
-            <button id="btn-open" class="p-2 rounded-full text-gemini-textMutedLight dark:text-gemini-textMutedDark hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-all duration-200" title="Open File (Ctrl+O)">
-                <i data-lucide="folder-open" class="w-5 h-5"></i>
-            </button>
-            <button id="btn-save" class="p-2 rounded-full text-gemini-textMutedLight dark:text-gemini-textMutedDark hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-all duration-200" title="Save (Ctrl+S)">
-                <i data-lucide="save" class="w-5 h-5"></i>
-            </button>
-            <button id="btn-saveas" class="p-2 rounded-full text-gemini-textMutedLight dark:text-gemini-textMutedDark hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-all duration-200" title="Save As (Ctrl+Shift+S)">
-                <i data-lucide="download" class="w-5 h-5"></i>
-            </button>
-            
-            <div class="w-[1px] h-6 bg-gemini-borderLight dark:bg-gemini-borderDark mx-1"></div>
-            
-            <div class="relative z-50">
-                <button id="btn-menu-toggle" class="p-2 rounded-full text-gemini-textMutedLight dark:text-gemini-textMutedDark hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-all duration-200" title="More Options">
-                    <i data-lucide="more-vertical" class="w-5 h-5"></i>
-                </button>
-                
-                <div id="dropdown-menu" class="hidden absolute right-0 mt-3 w-72 bg-gemini-surfaceLight dark:bg-gemini-surfaceElevatedDark border border-gemini-borderLight/50 dark:border-gemini-borderDark/50 rounded-2xl shadow-m3 dark:shadow-m3-dark py-3 text-[14px] text-gemini-textLight dark:text-gemini-textDark z-50 overflow-y-auto max-h-[85vh]">
-                    
-                    <button id="btn-update-app" class="w-full flex items-center px-5 py-2.5 hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-colors hidden">
-                        <i data-lucide="refresh-cw" class="w-4 h-4 mr-4 text-gemini-primaryLight dark:text-gemini-primaryDark"></i> 
-                        <div class="flex flex-col items-start leading-tight">
-                            <span class="font-medium text-gemini-primaryLight dark:text-gemini-primaryDark">Update available</span>
-                        </div>
-                    </button>
-                    <button id="btn-install" class="w-full flex items-center px-5 py-2.5 hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-colors hidden">
-                        <i data-lucide="monitor-down" class="w-4 h-4 mr-4 text-gemini-textMutedLight dark:text-gemini-textMutedDark"></i> Install app
-                    </button>
-                    
-                    <button id="btn-search" class="w-full flex items-center px-5 py-2.5 hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-colors">
-                        <i data-lucide="search" class="w-4 h-4 mr-4 text-gemini-textMutedLight dark:text-gemini-textMutedDark"></i> Find and replace
-                    </button>
-                    <button id="btn-wrap" class="w-full flex items-center px-5 py-2.5 hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-colors">
-                        <i data-lucide="wrap-text" class="w-4 h-4 mr-4 text-gemini-textMutedLight dark:text-gemini-textMutedDark" id="wrap-icon"></i> Word wrap
-                    </button>
-                    <button id="btn-preview" class="w-full flex items-center px-5 py-2.5 hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-colors hidden">
-                        <i data-lucide="eye" class="w-4 h-4 mr-4 text-gemini-textMutedLight dark:text-gemini-textMutedDark" id="preview-icon"></i> Markdown preview
-                    </button>
-                    
-                    <div class="border-t border-gemini-borderLight dark:border-gemini-borderDark my-2"></div>
-                    
-                    <div class="px-5 py-1.5 text-[11px] font-semibold text-gemini-textMutedLight dark:text-gemini-textMutedDark uppercase tracking-widest">Developer Tools</div>
-                    <button id="btn-format-json" class="w-full flex items-center px-5 py-2.5 hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-colors">
-                        <i data-lucide="file-json-2" class="w-4 h-4 mr-4 text-gemini-textMutedLight dark:text-gemini-textMutedDark"></i> Format JSON
-                    </button>
-                    <button id="btn-minify-json" class="w-full flex items-center px-5 py-2.5 hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-colors">
-                        <i data-lucide="minimize-2" class="w-4 h-4 mr-4 text-gemini-textMutedLight dark:text-gemini-textMutedDark"></i> Minify JSON
-                    </button>
-                    <button id="btn-encode-b64" class="w-full flex items-center px-5 py-2.5 hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-colors">
-                        <i data-lucide="hash" class="w-4 h-4 mr-4 text-gemini-textMutedLight dark:text-gemini-textMutedDark"></i> Base64 Encode
-                    </button>
-                    <button id="btn-decode-b64" class="w-full flex items-center px-5 py-2.5 hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-colors">
-                        <i data-lucide="file-code-2" class="w-4 h-4 mr-4 text-gemini-textMutedLight dark:text-gemini-textMutedDark"></i> Base64 Decode
-                    </button>
-                    <button id="btn-encode-url" class="w-full flex items-center px-5 py-2.5 hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-colors">
-                        <i data-lucide="link" class="w-4 h-4 mr-4 text-gemini-textMutedLight dark:text-gemini-textMutedDark"></i> URL Encode
-                    </button>
-                    <button id="btn-decode-url" class="w-full flex items-center px-5 py-2.5 hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-colors">
-                        <i data-lucide="link-2-off" class="w-4 h-4 mr-4 text-gemini-textMutedLight dark:text-gemini-textMutedDark"></i> URL Decode
-                    </button>
-                    
-                    <div class="border-t border-gemini-borderLight dark:border-gemini-borderDark my-2"></div>
+        </div>
 
-                    <div class="flex items-center justify-between px-5 py-2 hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-colors">
-                        <div class="flex items-center">
-                            <i data-lucide="zoom-in" class="w-4 h-4 mr-4 text-gemini-textMutedLight dark:text-gemini-textMutedDark"></i>
-                            <span>Zoom</span>
-                        </div>
-                        <div class="flex items-center bg-gemini-bgLight dark:bg-gemini-bgDark rounded-full p-0.5">
-                            <button id="btn-zoom-out" class="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-colors"><i data-lucide="minus" class="w-3.5 h-3.5 pointer-events-none"></i></button>
-                            <span id="zoom-level-text" class="w-10 text-center text-[12px] font-medium cursor-default">100%</span>
-                            <button id="btn-zoom-in" class="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-colors"><i data-lucide="plus" class="w-3.5 h-3.5 pointer-events-none"></i></button>
+        <!-- Compact Action Cluster -->
+        <div class="flex items-center space-x-1 flex-shrink-0">
+            <button id="btn-cmd-palette" class="hidden sm:flex items-center space-x-2 h-8 px-2.5 rounded-lg bg-studio-surfaceLight dark:bg-studio-surfaceDark border border-studio-borderLight dark:border-studio-borderDark text-studio-textMutedLight dark:text-studio-textMutedDark hover:text-studio-textLight dark:hover:text-studio-textDark hover:border-studio-textMutedLight/40 transition-all text-[12px]" title="Command Palette (Ctrl+K)">
+                <i data-lucide="command" class="w-3.5 h-3.5"></i>
+                <span class="hidden lg:inline">Commands</span>
+                <kbd class="text-[10px]">Ctrl+K</kbd>
+            </button>
+
+            <button id="btn-open" class="w-8 h-8 rounded-lg flex items-center justify-center text-studio-textMutedLight dark:text-studio-textMutedDark hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors" title="Open File (Ctrl+O)">
+                <i data-lucide="folder-open" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-save" class="w-8 h-8 rounded-lg flex items-center justify-center text-studio-textMutedLight dark:text-studio-textMutedDark hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors" title="Save (Ctrl+S)">
+                <i data-lucide="save" class="w-4 h-4"></i>
+            </button>
+
+            <button id="btn-preview" class="hidden h-8 px-2.5 rounded-lg flex items-center space-x-1.5 text-[12px] font-medium bg-studio-accentLight/10 dark:bg-studio-accentDark/15 text-studio-accentLight dark:text-studio-accentDark hover:bg-studio-accentLight/20 dark:hover:bg-studio-accentDark/25 transition-colors" title="Toggle Markdown Preview (Alt+P)">
+                <i data-lucide="columns-2" class="w-3.5 h-3.5" id="preview-icon"></i>
+                <span class="hidden sm:inline">Preview</span>
+            </button>
+
+            <button id="btn-zen" class="w-8 h-8 rounded-lg flex items-center justify-center text-studio-textMutedLight dark:text-studio-textMutedDark hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors" title="Zen Focus Mode (Alt+Enter)">
+                <i data-lucide="maximize-2" class="w-4 h-4"></i>
+            </button>
+
+            <button id="btn-theme" class="w-8 h-8 rounded-lg flex items-center justify-center text-studio-textMutedLight dark:text-studio-textMutedDark hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors" title="Toggle Theme">
+                <i data-lucide="moon" class="w-4 h-4" id="theme-icon"></i>
+            </button>
+
+            <div class="relative z-50">
+                <button id="btn-menu-toggle" class="w-8 h-8 rounded-lg flex items-center justify-center text-studio-textMutedLight dark:text-studio-textMutedDark hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors" title="More Options">
+                    <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                </button>
+
+                <div id="dropdown-menu" class="hidden absolute right-0 mt-2 w-64 bg-studio-surfaceLight dark:bg-studio-elevatedDark border border-studio-borderLight dark:border-studio-borderDark rounded-xl shadow-studio dark:shadow-studio-dark py-2 text-[13px] text-studio-textLight dark:text-studio-textDark z-50 overflow-y-auto max-h-[82vh]">
+                    <button id="btn-update-app" class="w-full flex items-center px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors hidden">
+                        <i data-lucide="refresh-cw" class="w-4 h-4 mr-3 text-studio-accentLight dark:text-studio-accentDark"></i>
+                        <span class="font-medium text-studio-accentLight dark:text-studio-accentDark">Update available</span>
+                    </button>
+                    <button id="btn-install" class="w-full flex items-center px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors hidden">
+                        <i data-lucide="monitor-down" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark"></i> Install app
+                    </button>
+
+                    <button id="btn-saveas" class="w-full flex items-center justify-between px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors">
+                        <span class="flex items-center"><i data-lucide="download" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark"></i> Save As...</span>
+                        <kbd>Ctrl+Shift+S</kbd>
+                    </button>
+                    <button id="btn-search" class="w-full flex items-center justify-between px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors">
+                        <span class="flex items-center"><i data-lucide="search" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark"></i> Find & Replace</span>
+                        <kbd>Ctrl+F</kbd>
+                    </button>
+                    <button id="btn-menu-cmd" class="w-full flex items-center justify-between px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors">
+                        <span class="flex items-center"><i data-lucide="terminal" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark"></i> Command Palette</span>
+                        <kbd>Ctrl+K</kbd>
+                    </button>
+                    <button id="btn-wrap" class="w-full flex items-center justify-between px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors">
+                        <span class="flex items-center"><i data-lucide="wrap-text" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark" id="wrap-icon"></i> Word wrap</span>
+                        <kbd>Alt+Z</kbd>
+                    </button>
+
+                    <div class="border-t border-studio-borderLight dark:border-studio-borderDark my-1.5"></div>
+                    <div class="px-4 py-1 text-[10px] font-semibold text-studio-textMutedLight dark:text-studio-textMutedDark uppercase tracking-wider">Developer Tools</div>
+                    <button id="btn-format-json" class="w-full flex items-center px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors">
+                        <i data-lucide="braces" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark"></i> Format JSON
+                    </button>
+                    <button id="btn-minify-json" class="w-full flex items-center px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors">
+                        <i data-lucide="minimize-2" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark"></i> Minify JSON
+                    </button>
+                    <button id="btn-encode-b64" class="w-full flex items-center px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors">
+                        <i data-lucide="hash" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark"></i> Base64 Encode
+                    </button>
+                    <button id="btn-decode-b64" class="w-full flex items-center px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors">
+                        <i data-lucide="file-code-2" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark"></i> Base64 Decode
+                    </button>
+                    <button id="btn-encode-url" class="w-full flex items-center px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors">
+                        <i data-lucide="link" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark"></i> URL Encode
+                    </button>
+                    <button id="btn-decode-url" class="w-full flex items-center px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors">
+                        <i data-lucide="link-2-off" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark"></i> URL Decode
+                    </button>
+
+                    <div class="border-t border-studio-borderLight dark:border-studio-borderDark my-1.5"></div>
+                    <div class="flex items-center justify-between px-4 py-1.5">
+                        <span class="flex items-center text-studio-textMutedLight dark:text-studio-textMutedDark">
+                            <i data-lucide="zoom-in" class="w-4 h-4 mr-3"></i> Zoom
+                        </span>
+                        <div class="flex items-center bg-studio-bgLight dark:bg-studio-bgDark rounded-lg p-0.5 border border-studio-borderLight dark:border-studio-borderDark">
+                            <button id="btn-zoom-out" class="w-6 h-6 flex items-center justify-center rounded hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors"><i data-lucide="minus" class="w-3 h-3 pointer-events-none"></i></button>
+                            <span id="zoom-level-text" class="w-10 text-center text-[11px] font-mono font-medium cursor-default">100%</span>
+                            <button id="btn-zoom-in" class="w-6 h-6 flex items-center justify-center rounded hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors"><i data-lucide="plus" class="w-3 h-3 pointer-events-none"></i></button>
                         </div>
                     </div>
 
-                    <div class="border-t border-gemini-borderLight dark:border-gemini-borderDark my-2"></div>
-                    
-                    <button id="btn-theme" class="w-full flex items-center px-5 py-2.5 hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-colors">
-                        <i data-lucide="moon" class="w-4 h-4 mr-4 text-gemini-textMutedLight dark:text-gemini-textMutedDark" id="theme-icon"></i> Toggle dark mode
+                    <div class="border-t border-studio-borderLight dark:border-studio-borderDark my-1.5"></div>
+                    <button id="btn-rename" class="w-full flex items-center px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors">
+                        <i data-lucide="edit-3" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark"></i> Rename file
                     </button>
-                    <button id="btn-rename" class="w-full flex items-center px-5 py-2.5 hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-colors">
-                        <i data-lucide="edit-3" class="w-4 h-4 mr-4 text-gemini-textMutedLight dark:text-gemini-textMutedDark"></i> Rename file
-                    </button>
-                    <button id="btn-info" class="w-full flex items-center px-5 py-2.5 hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-colors">
-                        <i data-lucide="info" class="w-4 h-4 mr-4 text-gemini-textMutedLight dark:text-gemini-textMutedDark"></i> File details
+                    <button id="btn-info" class="w-full flex items-center px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors">
+                        <i data-lucide="info" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark"></i> File inspector
                     </button>
                 </div>
             </div>
         </div>
     </header>
 
-    <div id="tab-bar" class="flex overflow-x-auto h-12 flex-shrink-0 px-4 space-x-2 items-center bg-transparent"></div>
-
-    <main class="flex-grow relative overflow-hidden flex bg-gemini-surfaceLight dark:bg-gemini-surfaceDark rounded-t-3xl mx-2 shadow-sm border border-gemini-borderLight/30 dark:border-gemini-borderDark/20 transition-colors">
-        <div id="editor-wrapper" class="w-full h-full relative transition-all duration-300 pt-2 pl-2">
+    <!-- Main Workspace -->
+    <main class="flex-grow relative overflow-hidden flex bg-studio-surfaceLight dark:bg-studio-surfaceDark rounded-xl mx-2 border border-studio-borderLight dark:border-studio-borderDark shadow-sm transition-colors">
+        <div id="editor-wrapper" class="w-full h-full relative pt-1 min-w-[200px]">
             <textarea id="editor"></textarea>
-            
-            <div id="search-panel" class="hidden absolute top-4 right-6 w-[400px] bg-gemini-surfaceLight dark:bg-gemini-surfaceElevatedDark shadow-m3 dark:shadow-m3-dark rounded-2xl border border-gemini-borderLight/50 dark:border-gemini-borderDark z-40 flex flex-col p-3 space-y-2">
-                <div class="flex items-center space-x-2">
-                    <button id="btn-toggle-replace" class="p-1.5 rounded-full text-gemini-textMutedLight dark:text-gemini-textMutedDark hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-colors">
-                        <i data-lucide="chevron-right" class="w-4 h-4 pointer-events-none"></i>
-                    </button>
-                    <div class="flex-grow flex items-center bg-gemini-bgLight dark:bg-gemini-bgDark rounded-full px-4 h-9">
-                        <input type="text" id="find-input" class="w-full bg-transparent outline-none text-[13px] placeholder-gemini-textMutedLight" placeholder="Find in document">
-                        <span id="search-count" class="text-xs text-gemini-textMutedLight ml-2 font-mono">0/0</span>
+
+            <!-- Empty Tab Quick-Start Ghost Overlay -->
+            <div id="empty-state" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-20 p-6">
+                <div class="pointer-events-auto max-w-md w-full bg-studio-elevatedLight/85 dark:bg-studio-elevatedDark/85 backdrop-blur-md border border-studio-borderLight dark:border-studio-borderDark rounded-2xl p-6 shadow-studio dark:shadow-studio-dark">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-studio-accentLight/10 dark:bg-studio-accentDark/15 text-studio-accentLight dark:text-studio-accentDark flex items-center justify-center">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-[14px] font-semibold">Start creating</h2>
+                                <p class="text-[12px] text-studio-textMutedLight dark:text-studio-textMutedDark">Type anywhere, drop a file, or pick a starter</p>
+                            </div>
+                        </div>
+                        <button id="btn-dismiss-empty" class="p-1 rounded-lg text-studio-textMutedLight hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark" title="Dismiss">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
                     </div>
-                    <div class="flex items-center space-x-1">
-                        <button id="btn-find-prev" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark disabled:opacity-30"><i data-lucide="chevron-up" class="w-4 h-4"></i></button>
-                        <button id="btn-find-next" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark disabled:opacity-30"><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
-                        <button id="btn-close-search" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-red-500/10 text-red-500"><i data-lucide="x" class="w-4 h-4"></i></button>
-                    </div>
-                </div>
-                <div id="replace-row" class="hidden flex items-center pl-8 space-x-2">
-                    <div class="flex-grow flex items-center bg-gemini-bgLight dark:bg-gemini-bgDark rounded-full px-4 h-9">
-                        <input type="text" id="replace-input" class="w-full bg-transparent outline-none text-[13px]" placeholder="Replace with">
-                    </div>
-                    <div class="flex items-center space-x-2">
-                        <button id="btn-replace" class="h-8 px-3 text-xs font-medium bg-gemini-bgLight dark:bg-gemini-bgDark rounded-full hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark">Replace</button>
-                        <button id="btn-replace-all" class="h-8 px-3 text-xs font-medium bg-gemini-bgLight dark:bg-gemini-bgDark rounded-full hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark">All</button>
+                    <div class="grid grid-cols-2 gap-2 text-[12.5px]">
+                        <button id="qs-open" class="flex items-center space-x-2.5 p-2.5 rounded-xl border border-studio-borderLight dark:border-studio-borderDark bg-studio-surfaceLight dark:bg-studio-surfaceDark hover:border-studio-accentLight dark:hover:border-studio-accentDark transition-colors text-left">
+                            <i data-lucide="folder-open" class="w-4 h-4 text-studio-accentLight dark:text-studio-accentDark flex-shrink-0"></i>
+                            <div>
+                                <div class="font-medium">Open File</div>
+                                <div class="text-[11px] text-studio-textMutedLight dark:text-studio-textMutedDark">Ctrl+O or Drop</div>
+                            </div>
+                        </button>
+                        <button id="qs-cmd" class="flex items-center space-x-2.5 p-2.5 rounded-xl border border-studio-borderLight dark:border-studio-borderDark bg-studio-surfaceLight dark:bg-studio-surfaceDark hover:border-studio-accentLight dark:hover:border-studio-accentDark transition-colors text-left">
+                            <i data-lucide="command" class="w-4 h-4 text-studio-accentLight dark:text-studio-accentDark flex-shrink-0"></i>
+                            <div>
+                                <div class="font-medium">Commands</div>
+                                <div class="text-[11px] text-studio-textMutedLight dark:text-studio-textMutedDark">Ctrl+K Palette</div>
+                            </div>
+                        </button>
+                        <button id="qs-markdown" class="flex items-center space-x-2.5 p-2.5 rounded-xl border border-studio-borderLight dark:border-studio-borderDark bg-studio-surfaceLight dark:bg-studio-surfaceDark hover:border-studio-accentLight dark:hover:border-studio-accentDark transition-colors text-left">
+                            <i data-lucide="git-fork" class="w-4 h-4 text-emerald-500 flex-shrink-0"></i>
+                            <div>
+                                <div class="font-medium">Mermaid Studio</div>
+                                <div class="text-[11px] text-studio-textMutedLight dark:text-studio-textMutedDark">Live diagram sample</div>
+                            </div>
+                        </button>
+                        <button id="qs-json" class="flex items-center space-x-2.5 p-2.5 rounded-xl border border-studio-borderLight dark:border-studio-borderDark bg-studio-surfaceLight dark:bg-studio-surfaceDark hover:border-studio-accentLight dark:hover:border-studio-accentDark transition-colors text-left">
+                            <i data-lucide="braces" class="w-4 h-4 text-amber-500 flex-shrink-0"></i>
+                            <div>
+                                <div class="font-medium">JSON Sandbox</div>
+                                <div class="text-[11px] text-studio-textMutedLight dark:text-studio-textMutedDark">Lint & format</div>
+                            </div>
+                        </button>
                     </div>
                 </div>
             </div>
+
+            <!-- Upgraded Search & Replace Panel -->
+            <div id="search-panel" class="hidden absolute top-3 right-4 w-[420px] max-w-[calc(100%-2rem)] bg-studio-surfaceLight dark:bg-studio-elevatedDark shadow-studio dark:shadow-studio-dark rounded-xl border border-studio-borderLight dark:border-studio-borderDark z-40 flex flex-col p-2.5 space-y-2">
+                <div class="flex items-center space-x-1.5">
+                    <button id="btn-toggle-replace" class="p-1.5 rounded-lg text-studio-textMutedLight dark:text-studio-textMutedDark hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors" title="Toggle Replace">
+                        <i data-lucide="chevron-right" class="w-4 h-4 pointer-events-none"></i>
+                    </button>
+                    <div class="flex-grow flex items-center bg-studio-bgLight dark:bg-studio-bgDark rounded-lg px-2.5 h-8 border border-studio-borderLight dark:border-studio-borderDark focus-within:border-studio-accentLight dark:focus-within:border-studio-accentDark">
+                        <input type="text" id="find-input" class="w-full bg-transparent outline-none text-[13px] placeholder-studio-textMutedLight" placeholder="Find in document...">
+                        <button id="btn-search-case" class="px-1.5 py-0.5 rounded text-[11px] font-mono font-semibold text-studio-textMutedLight dark:text-studio-textMutedDark hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark" title="Match Case">Aa</button>
+                        <button id="btn-search-regex" class="px-1.5 py-0.5 rounded text-[11px] font-mono font-semibold text-studio-textMutedLight dark:text-studio-textMutedDark hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark ml-0.5" title="Use Regular Expression">.*</button>
+                        <span id="search-count" class="text-[11px] text-studio-textMutedLight ml-2 font-mono whitespace-nowrap">0/0</span>
+                    </div>
+                    <div class="flex items-center space-x-0.5">
+                        <button id="btn-find-prev" class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark disabled:opacity-30" title="Previous (Shift+Enter)"><i data-lucide="chevron-up" class="w-4 h-4"></i></button>
+                        <button id="btn-find-next" class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark disabled:opacity-30" title="Next (Enter)"><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
+                        <button id="btn-close-search" class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-red-500/10 text-red-500" title="Close (Esc)"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+                <div id="replace-row" class="hidden flex items-center pl-8 space-x-1.5">
+                    <div class="flex-grow flex items-center bg-studio-bgLight dark:bg-studio-bgDark rounded-lg px-2.5 h-8 border border-studio-borderLight dark:border-studio-borderDark focus-within:border-studio-accentLight dark:focus-within:border-studio-accentDark">
+                        <input type="text" id="replace-input" class="w-full bg-transparent outline-none text-[13px]" placeholder="Replace with...">
+                    </div>
+                    <button id="btn-replace" class="h-8 px-2.5 text-[12px] font-medium bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark rounded-lg hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark">Replace</button>
+                    <button id="btn-replace-all" class="h-8 px-2.5 text-[12px] font-medium bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark rounded-lg hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark">All</button>
+                </div>
+            </div>
         </div>
-        
-        <div id="markdown-preview" class="hidden w-1/2 h-full border-l border-gemini-borderLight dark:border-gemini-borderDark bg-gemini-surfaceLight dark:bg-gemini-surfaceDark p-4 overflow-y-auto markdown-body max-w-none transition-all duration-300"></div>
+
+        <!-- Draggable Split Resizer -->
+        <div id="split-resizer" class="hidden bg-studio-borderLight dark:bg-studio-borderDark flex-shrink-0"></div>
+
+        <!-- Markdown & Mermaid Preview Pane -->
+        <div id="preview-pane" class="hidden w-1/2 h-full flex flex-col bg-studio-surfaceLight dark:bg-studio-surfaceDark min-w-[240px]">
+            <div class="h-9 px-4 border-b border-studio-borderLight dark:border-studio-borderDark flex items-center justify-between flex-shrink-0 bg-studio-elevatedLight/60 dark:bg-studio-elevatedDark/40">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-studio-textMutedLight dark:text-studio-textMutedDark">Live Preview</span>
+                <div class="flex items-center space-x-1">
+                    <button id="btn-preview-expand" class="px-2 py-1 rounded text-[11px] font-medium text-studio-textMutedLight dark:text-studio-textMutedDark hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark flex items-center space-x-1" title="Toggle Full Preview">
+                        <i data-lucide="maximize" class="w-3 h-3"></i>
+                        <span id="preview-expand-label">Full</span>
+                    </button>
+                    <button id="btn-copy-html" class="px-2 py-1 rounded text-[11px] font-medium text-studio-textMutedLight dark:text-studio-textMutedDark hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark flex items-center space-x-1" title="Copy Rendered HTML">
+                        <i data-lucide="copy" class="w-3 h-3"></i>
+                        <span>Copy HTML</span>
+                    </button>
+                </div>
+            </div>
+            <div id="markdown-preview" class="flex-grow p-6 overflow-y-auto markdown-body max-w-none"></div>
+        </div>
     </main>
 
-    <footer class="bg-gemini-bgLight dark:bg-gemini-bgDark h-10 flex items-center justify-between px-6 text-[12px] text-gemini-textMutedLight dark:text-gemini-textMutedDark flex-shrink-0 font-mono">
-        <div class="flex items-center space-x-6">
-            <div id="document-stats">Words: 0 | Chars: 0</div>
-            <div id="cursor-position">Ln 1, Col 1</div>
+    <!-- Studio Status Bar -->
+    <footer class="bg-studio-bgLight dark:bg-studio-bgDark h-8 flex items-center justify-between px-4 text-[11.5px] text-studio-textMutedLight dark:text-studio-textMutedDark flex-shrink-0 font-mono select-none">
+        <div class="flex items-center space-x-4 overflow-x-auto">
+            <div id="cursor-position" class="whitespace-nowrap">Ln 1, Col 1</div>
+            <div id="document-stats" class="whitespace-nowrap">Lines: 1 | Words: 0 | Chars: 0</div>
+            <div id="selection-stats" class="hidden text-studio-accentLight dark:text-studio-accentDark font-medium whitespace-nowrap"></div>
+            <div id="reading-time" class="hidden whitespace-nowrap"></div>
         </div>
-        
-        <div class="relative">
-            <button id="btn-language-select" class="hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark px-3 py-1.5 rounded-full transition-colors flex items-center font-sans font-medium">
-                <span id="language-label">Plain Text</span>
-                <i data-lucide="chevron-up" class="w-3.5 h-3.5 ml-2"></i>
+
+        <div class="flex items-center space-x-2 flex-shrink-0">
+            <button id="footer-btn-wrap" class="hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark px-2 py-0.5 rounded transition-colors font-sans text-[11.5px] hidden sm:inline-flex items-center space-x-1" title="Toggle Word Wrap (Alt+Z)">
+                <span>Wrap:</span>
+                <span id="footer-wrap-status" class="font-medium">Off</span>
             </button>
-            <div id="language-dropdown" class="hidden absolute bottom-full right-0 mb-2 w-48 bg-gemini-surfaceLight dark:bg-gemini-surfaceElevatedDark rounded-2xl shadow-m3 py-2 z-50 max-h-64 overflow-y-auto border border-gemini-borderLight/30 dark:border-gemini-borderDark">
-                </div>
+            <div class="relative">
+                <button id="btn-language-select" class="hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark px-2.5 py-0.5 rounded transition-colors flex items-center font-sans font-medium text-[11.5px]">
+                    <span id="language-label">Plain Text</span>
+                    <i data-lucide="chevron-up" class="w-3 h-3 ml-1.5"></i>
+                </button>
+                <div id="language-dropdown" class="hidden absolute bottom-full right-0 mb-2 w-48 bg-studio-surfaceLight dark:bg-studio-elevatedDark rounded-xl shadow-studio dark:shadow-studio-dark py-1.5 z-50 max-h-64 overflow-y-auto border border-studio-borderLight dark:border-studio-borderDark"></div>
+            </div>
         </div>
     </footer>
 
-    <div id="toast" class="fixed bottom-16 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-lg opacity-0 transition-opacity duration-300 pointer-events-none z-[100] text-[14px] font-medium">
+    <!-- Command Palette Modal -->
+    <div id="cmd-modal" class="hidden fixed inset-0 z-[110] bg-black/40 backdrop-blur-[2px] flex items-start justify-center pt-[14vh] px-4">
+        <div class="w-full max-w-lg bg-studio-surfaceLight dark:bg-studio-elevatedDark rounded-2xl shadow-studio dark:shadow-studio-dark border border-studio-borderLight dark:border-studio-borderDark overflow-hidden">
+            <div class="flex items-center px-4 h-12 border-b border-studio-borderLight dark:border-studio-borderDark">
+                <i data-lucide="search" class="w-4 h-4 text-studio-textMutedLight dark:text-studio-textMutedDark mr-3 flex-shrink-0"></i>
+                <input type="text" id="cmd-input" class="w-full bg-transparent outline-none text-[14px] placeholder-studio-textMutedLight" placeholder="Type a command, tool, language, or tab name...">
+                <kbd class="ml-2">Esc</kbd>
+            </div>
+            <div id="cmd-list" class="max-h-[340px] overflow-y-auto py-1.5"></div>
+        </div>
+    </div>
+
+    <!-- Custom Dialog Modal (Rename / Save As / Confirm Close / File Inspector) -->
+    <div id="dialog-modal" class="hidden fixed inset-0 z-[115] bg-black/40 backdrop-blur-[2px] flex items-center justify-center px-4">
+        <div class="w-full max-w-md bg-studio-surfaceLight dark:bg-studio-elevatedDark rounded-2xl shadow-studio dark:shadow-studio-dark border border-studio-borderLight dark:border-studio-borderDark p-5">
+            <h3 id="dialog-title" class="text-[15px] font-semibold mb-1.5">Dialog</h3>
+            <p id="dialog-desc" class="text-[13px] text-studio-textMutedLight dark:text-studio-textMutedDark mb-4"></p>
+            <div id="dialog-body" class="mb-4"></div>
+            <div id="dialog-actions" class="flex items-center justify-end space-x-2"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-11 left-1/2 transform -translate-x-1/2 bg-studio-textLight dark:bg-studio-textDark text-studio-surfaceLight dark:text-studio-bgDark px-4 py-2 rounded-full shadow-lg opacity-0 transition-opacity duration-200 pointer-events-none z-[130] text-[12.5px] font-medium">
         <span id="toast-msg">Message</span>
     </div>
 
     <script>
         lucide.createIcons();
 
-        let tabs = [], activeTabId = null, tabCounter = 0, untitledCount = 0, isDark = false, isRestoringSession = false, draggedTabId = null;
+        let tabs = [], activeTabId = null, tabCounter = 0, untitledCount = 0;
+        let isDark = false, isRestoringSession = false, draggedTabId = null;
+        let emptyStateDismissed = false;
 
         const SUPPORTED_MODES = [
-            { id: 'text/plain', label: 'Plain Text' }, { id: 'application/json', label: 'JSON' }, { id: 'javascript', label: 'JavaScript' },
-            { id: 'htmlmixed', label: 'HTML' }, { id: 'css', label: 'CSS' }, { id: 'python', label: 'Python' },
-            { id: 'markdown', label: 'Markdown' }, { id: 'xml', label: 'XML' }, { id: 'clike', label: 'C/C++/Java/C#' },
-            { id: 'properties', label: 'Config / INI' }, { id: 'shell', label: 'Shell / Bash' }, { id: 'yaml', label: 'YAML' }
+            { id: 'text/plain', label: 'Plain Text', dot: '#9CA3AF' },
+            { id: 'application/json', label: 'JSON', dot: '#F59E0B' },
+            { id: 'javascript', label: 'JavaScript', dot: '#EAB308' },
+            { id: 'htmlmixed', label: 'HTML', dot: '#F97316' },
+            { id: 'css', label: 'CSS', dot: '#3B82F6' },
+            { id: 'python', label: 'Python', dot: '#10B981' },
+            { id: 'markdown', label: 'Markdown', dot: '#06B6D4' },
+            { id: 'xml', label: 'XML', dot: '#8B5CF6' },
+            { id: 'clike', label: 'C/C++/Java/C#', dot: '#6366F1' },
+            { id: 'properties', label: 'Config / INI', dot: '#6B7280' },
+            { id: 'shell', label: 'Shell / Bash', dot: '#22C55E' },
+            { id: 'yaml', label: 'YAML', dot: '#EC4899' }
         ];
 
         let sessionSaveTimeout;
@@ -379,10 +575,14 @@
                 try {
                     localStorage.setItem('stext-session-v7', JSON.stringify({
                         activeTabId, tabCounter, untitledCount,
-                        tabs: tabs.map(t => ({ id: t.id, name: t.name, content: t.doc.getValue(), modeVal: t.modeVal, modeLabel: t.modeLabel, isUnsaved: t.isUnsaved, isRenamed: t.isRenamed }))
+                        tabs: tabs.map(t => ({
+                            id: t.id, name: t.name, content: t.doc.getValue(),
+                            modeVal: t.modeVal, modeLabel: t.modeLabel,
+                            isUnsaved: t.isUnsaved, isRenamed: t.isRenamed
+                        }))
                     }));
                 } catch(e) { console.warn("Session save failed:", e); }
-            }, 500);
+            }, 400);
         }
 
         function restoreSession() {
@@ -391,15 +591,21 @@
                 try {
                     isRestoringSession = true;
                     const data = JSON.parse(dataStr);
-                    tabCounter = data.tabCounter || 0; untitledCount = data.untitledCount || 0;
+                    tabCounter = data.tabCounter || 0;
+                    untitledCount = data.untitledCount || 0;
                     if (data.tabs && data.tabs.length > 0) {
                         data.tabs.forEach(tData => {
                             const doc = CodeMirror.Doc(tData.content, tData.modeVal);
                             if (!tData.isUnsaved && !tData.isRenamed) doc.markClean();
-                            tabs.push({ id: tData.id, name: tData.name, handle: null, doc: doc, modeVal: tData.modeVal, modeLabel: tData.modeLabel, isUnsaved: tData.isUnsaved, isRenamed: tData.isRenamed });
+                            tabs.push({
+                                id: tData.id, name: tData.name, handle: null, doc,
+                                modeVal: tData.modeVal, modeLabel: tData.modeLabel,
+                                isUnsaved: tData.isUnsaved, isRenamed: tData.isRenamed
+                            });
                         });
                         isRestoringSession = false;
-                        switchTab(data.activeTabId || tabs[0].id); return;
+                        switchTab(data.activeTabId || tabs[0].id);
+                        return;
                     }
                 } catch(e) { console.error("Restore failed", e); } finally { isRestoringSession = false; }
             }
@@ -409,8 +615,10 @@
         mermaid.initialize({ startOnLoad: false, theme: 'default' });
 
         const editor = CodeMirror.fromTextArea(document.getElementById('editor'), {
-            lineNumbers: true, mode: "null", theme: "default", indentUnit: 4, matchBrackets: true, autoCloseBrackets: true,
-            styleActiveLine: true, foldGutter: true, lint: true, gutters: ["CodeMirror-linenumbers", "CodeMirror-foldgutter", "CodeMirror-lint-markers"]
+            lineNumbers: true, mode: "null", theme: "default", indentUnit: 4,
+            matchBrackets: true, autoCloseBrackets: true, styleActiveLine: true,
+            foldGutter: true, lint: true,
+            gutters: ["CodeMirror-linenumbers", "CodeMirror-foldgutter", "CodeMirror-lint-markers"]
         });
 
         let renderTimeout = null;
@@ -422,200 +630,479 @@
                     if (tab.isUnsaved !== currentlyUnsaved) { tab.isUnsaved = currentlyUnsaved; renderTabs(); }
                 }
             }
-            updateDocumentStats(); 
+            updateEmptyState();
+            updateDocumentStats();
             saveSession();
 
             clearTimeout(renderTimeout);
             renderTimeout = setTimeout(() => {
-                if(isPreviewActive) updateMarkdownPreview();
-            }, 800);
-            
-            if (!searchPanel.classList.contains('hidden')) { clearTimeout(searchUpdateTimeout); searchUpdateTimeout = setTimeout(updateSearch, 250); }
+                if (isPreviewActive) updateMarkdownPreview();
+            }, 600);
+
+            if (!searchPanel.classList.contains('hidden')) {
+                clearTimeout(searchUpdateTimeout);
+                searchUpdateTimeout = setTimeout(updateSearch, 200);
+            }
         });
 
+        function updateEmptyState() {
+            const emptyEl = document.getElementById('empty-state');
+            const tab = getActiveTab();
+            const isEmpty = tab && editor.getValue().length === 0 && !emptyStateDismissed;
+            emptyEl.classList.toggle('hidden', !isEmpty);
+        }
+
+        let toastTimer;
         function showToast(msg) {
-            const t = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg;
-            t.classList.remove('opacity-0'); setTimeout(() => t.classList.add('opacity-0'), 3000);
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            t.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2600);
         }
 
         function getActiveTab() { return tabs.find(t => t.id === activeTabId); }
+
         function getModeInfo(filename) {
             const ext = filename.split('.').pop().toLowerCase();
-            const map = {'js':'javascript','json':'application/json','html':'htmlmixed','htm':'htmlmixed','css':'css','py':'python','md':'markdown','xml':'xml','svg':'xml','c':'clike','cpp':'clike','java':'clike','cs':'clike','conf':'properties','ini':'properties','properties':'properties','sh':'shell','bash':'shell','yaml':'yaml','yml':'yaml'};
+            const map = {
+                'js':'javascript','mjs':'javascript','ts':'javascript','json':'application/json',
+                'html':'htmlmixed','htm':'htmlmixed','css':'css','py':'python','md':'markdown',
+                'xml':'xml','svg':'xml','c':'clike','cpp':'clike','java':'clike','cs':'clike',
+                'conf':'properties','ini':'properties','properties':'properties','sh':'shell',
+                'bash':'shell','yaml':'yaml','yml':'yaml'
+            };
             return SUPPORTED_MODES.find(m => m.id === (map[ext] || 'text/plain')) || SUPPORTED_MODES[0];
         }
 
         function updateTabLanguage(tab, id, label) {
             tab.modeVal = id; tab.modeLabel = label;
-            if (activeTabId === tab.id) { 
-                editor.setOption('mode', id); 
-                document.getElementById('language-label').textContent = label; 
+            if (activeTabId === tab.id) {
+                editor.setOption('mode', id);
+                document.getElementById('language-label').textContent = label;
                 updatePreviewVisibility(id);
+                updateDocumentStats();
             }
+            renderTabs();
             saveSession();
         }
 
         function updatePreviewVisibility(modeVal) {
             const btnPreview = document.getElementById('btn-preview');
-            if (modeVal === 'markdown') btnPreview.classList.remove('hidden');
-            else { btnPreview.classList.add('hidden'); if (isPreviewActive) togglePreview(); }
+            if (modeVal === 'markdown') {
+                btnPreview.classList.remove('hidden');
+            } else {
+                btnPreview.classList.add('hidden');
+                if (isPreviewActive) togglePreview();
+            }
         }
 
         const langDropdown = document.getElementById('language-dropdown');
         SUPPORTED_MODES.forEach(mode => {
             const btn = document.createElement('button');
-            btn.className = 'w-full text-left px-5 py-2 text-[13px] hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark transition-colors font-medium';
-            btn.textContent = mode.label;
-            btn.onclick = () => { const t = getActiveTab(); if(t) updateTabLanguage(t, mode.id, mode.label); langDropdown.classList.add('hidden'); };
+            btn.className = 'w-full text-left px-4 py-1.5 text-[12.5px] hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors font-medium flex items-center space-x-2.5';
+            btn.innerHTML = `<span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${mode.dot}"></span><span>${mode.label}</span>`;
+            btn.onclick = () => {
+                const t = getActiveTab();
+                if (t) updateTabLanguage(t, mode.id, mode.label);
+                langDropdown.classList.add('hidden');
+            };
             langDropdown.appendChild(btn);
         });
 
-        document.getElementById('btn-language-select').onclick = (e) => { e.stopPropagation(); langDropdown.classList.toggle('hidden'); };
-        
+        document.getElementById('btn-language-select').onclick = (e) => {
+            e.stopPropagation();
+            langDropdown.classList.toggle('hidden');
+        };
+        document.addEventListener('click', (e) => {
+            if (!langDropdown.contains(e.target) && e.target.id !== 'btn-language-select') {
+                langDropdown.classList.add('hidden');
+            }
+        });
+
         function createTab(name = null, content = '', handle = null) {
             if (!name) name = `Untitled-${++untitledCount}.txt`;
             const id = 'tab-' + (++tabCounter);
-            const m = getModeInfo(name); const doc = CodeMirror.Doc(content, m.id); doc.markClean();
+            const m = getModeInfo(name);
+            const doc = CodeMirror.Doc(content, m.id);
+            doc.markClean();
             tabs.push({ id, name, handle, doc, modeVal: m.id, modeLabel: m.label, isUnsaved: false, isRenamed: false });
+            emptyStateDismissed = false;
             switchTab(id);
         }
 
         function switchTab(id) {
-            activeTabId = id; const tab = getActiveTab();
+            activeTabId = id;
+            const tab = getActiveTab();
             if (tab) {
-                editor.swapDoc(tab.doc); editor.setOption('mode', tab.modeVal);
+                editor.swapDoc(tab.doc);
+                editor.setOption('mode', tab.modeVal);
                 document.getElementById('language-label').textContent = tab.modeLabel;
-                updatePreviewVisibility(tab.modeVal); updateDocumentStats(); renderTabs();
+                updatePreviewVisibility(tab.modeVal);
+                updateDocumentStats();
+                updateEmptyState();
+                renderTabs();
                 if (isPreviewActive) updateMarkdownPreview();
                 if (!searchPanel.classList.contains('hidden')) updateSearch();
             }
         }
 
-        function closeTab(id) {
-            const idx = tabs.findIndex(t => t.id === id); const tab = tabs[idx];
-            if (tab.isUnsaved && !confirm(`Save changes to "${tab.name}" before closing?\nClick OK to close and discard changes.`)) return;
-            tabs.splice(idx, 1);
-            if (!tabs.length) createTab(); else if (activeTabId === id) switchTab(tabs[Math.max(0, idx - 1)].id); else renderTabs();
+        // Custom Glassmorphic Dialog Helper
+        const dialogModal = document.getElementById('dialog-modal');
+        const dialogTitle = document.getElementById('dialog-title');
+        const dialogDesc = document.getElementById('dialog-desc');
+        const dialogBody = document.getElementById('dialog-body');
+        const dialogActions = document.getElementById('dialog-actions');
+
+        function closeDialog() {
+            dialogModal.classList.add('hidden');
+            dialogBody.innerHTML = '';
+            dialogActions.innerHTML = '';
+            editor.focus();
         }
 
-        function renameActiveTab() {
-            const tab = getActiveTab(); if(!tab) return;
-            const newName = prompt("Enter new file name (including extension):", tab.name);
-            if (newName && newName.trim() !== "" && newName !== tab.name) {
-                if (confirm(`Are you sure you want to change the file name to "${newName}"?\nThis requires re-selecting a save location next time.`)) {
-                    tab.name = newName.trim(); const newModeInfo = getModeInfo(tab.name);
-                    updateTabLanguage(tab, newModeInfo.id, newModeInfo.label);
-                    tab.handle = null; tab.isRenamed = true; tab.isUnsaved = true; renderTabs();
-                }
+        function showDialog({ title, desc = '', bodyHtml = '', buttons = [] }) {
+            dialogTitle.textContent = title;
+            dialogDesc.textContent = desc;
+            dialogDesc.classList.toggle('hidden', !desc);
+            dialogBody.innerHTML = bodyHtml;
+            dialogActions.innerHTML = '';
+            buttons.forEach(b => {
+                const btn = document.createElement('button');
+                btn.className = b.className || 'px-3.5 py-1.5 rounded-lg text-[13px] font-medium bg-studio-bgLight dark:bg-studio-bgDark hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark border border-studio-borderLight dark:border-studio-borderDark transition-colors';
+                btn.textContent = b.label;
+                btn.onclick = () => b.onClick && b.onClick();
+                dialogActions.appendChild(btn);
+            });
+            dialogModal.classList.remove('hidden');
+            const input = dialogBody.querySelector('input');
+            if (input) { input.focus(); input.select(); }
+        }
+
+        function closeTab(id) {
+            const idx = tabs.findIndex(t => t.id === id);
+            const tab = tabs[idx];
+            if (!tab) return;
+            const performClose = () => {
+                tabs.splice(idx, 1);
+                if (!tabs.length) createTab();
+                else if (activeTabId === id) switchTab(tabs[Math.max(0, idx - 1)].id);
+                else renderTabs();
+            };
+            if (tab.isUnsaved) {
+                showDialog({
+                    title: `Unsaved changes in "${tab.name}"`,
+                    desc: 'Do you want to discard your unsaved changes and close this tab?',
+                    buttons: [
+                        { label: 'Cancel', onClick: closeDialog },
+                        {
+                            label: 'Discard & Close',
+                            className: 'px-3.5 py-1.5 rounded-lg text-[13px] font-medium bg-red-500 text-white hover:bg-red-600 transition-colors',
+                            onClick: () => { closeDialog(); performClose(); }
+                        }
+                    ]
+                });
+            } else {
+                performClose();
             }
         }
 
+        function renameActiveTab() {
+            const tab = getActiveTab();
+            if (!tab) return;
+            showDialog({
+                title: 'Rename file',
+                desc: 'Changing the extension updates syntax highlighting automatically.',
+                bodyHtml: `<input id="rename-input" type="text" value="${tab.name.replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-lg bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark text-[13.5px] outline-none focus:border-studio-accentLight dark:focus:border-studio-accentDark font-mono">`,
+                buttons: [
+                    { label: 'Cancel', onClick: closeDialog },
+                    {
+                        label: 'Rename',
+                        className: 'px-3.5 py-1.5 rounded-lg text-[13px] font-medium bg-studio-accentLight dark:bg-studio-accentDark text-white dark:text-studio-bgDark hover:opacity-90 transition-opacity',
+                        onClick: () => {
+                            const val = document.getElementById('rename-input').value.trim();
+                            if (val && val !== tab.name) {
+                                tab.name = val;
+                                const newMode = getModeInfo(tab.name);
+                                tab.handle = null;
+                                tab.isRenamed = true;
+                                tab.isUnsaved = true;
+                                updateTabLanguage(tab, newMode.id, newMode.label);
+                                showToast(`Renamed to ${tab.name}`);
+                            }
+                            closeDialog();
+                        }
+                    }
+                ]
+            });
+            document.getElementById('rename-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') dialogActions.lastChild.click();
+                if (e.key === 'Escape') closeDialog();
+            });
+        }
+
+        function showFileInspector() {
+            const tab = getActiveTab();
+            if (!tab) return;
+            const val = tab.doc.getValue();
+            const lines = tab.doc.lineCount();
+            const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+            const chars = val.length;
+            const charsNoSpace = val.replace(/\s/g, '').length;
+            const bytes = new Blob([val]).size;
+            const readMins = Math.max(1, Math.ceil(words / 200));
+
+            showDialog({
+                title: 'File Inspector',
+                bodyHtml: `
+                    <div class="grid grid-cols-2 gap-2.5 text-[12.5px]">
+                        <div class="p-2.5 rounded-xl bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark">
+                            <div class="text-studio-textMutedLight dark:text-studio-textMutedDark text-[11px]">Filename</div>
+                            <div class="font-mono font-medium truncate mt-0.5">${tab.name}</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark">
+                            <div class="text-studio-textMutedLight dark:text-studio-textMutedDark text-[11px]">Language</div>
+                            <div class="font-medium mt-0.5">${tab.modeLabel}</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark">
+                            <div class="text-studio-textMutedLight dark:text-studio-textMutedDark text-[11px]">Lines / Words</div>
+                            <div class="font-mono font-medium mt-0.5">${lines} / ${words}</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark">
+                            <div class="text-studio-textMutedLight dark:text-studio-textMutedDark text-[11px]">Characters (no spaces)</div>
+                            <div class="font-mono font-medium mt-0.5">${chars} (${charsNoSpace})</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark">
+                            <div class="text-studio-textMutedLight dark:text-studio-textMutedDark text-[11px]">Size</div>
+                            <div class="font-mono font-medium mt-0.5">${bytes < 1024 ? bytes + ' B' : (bytes / 1024).toFixed(2) + ' KB'}</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark">
+                            <div class="text-studio-textMutedLight dark:text-studio-textMutedDark text-[11px]">Est. Read Time</div>
+                            <div class="font-medium mt-0.5">${words === 0 ? '0 min' : '~' + readMins + ' min'}</div>
+                        </div>
+                    </div>
+                `,
+                buttons: [{ label: 'Done', onClick: closeDialog }]
+            });
+        }
+
         function renderTabs() {
-            const bar = document.getElementById('tab-bar'); bar.innerHTML = '';
+            const bar = document.getElementById('tab-bar');
+            bar.innerHTML = '';
             tabs.forEach(tab => {
                 const isActive = tab.id === activeTabId;
                 const el = document.createElement('div');
-                
-                const bg = isActive ? 'bg-gemini-surfaceLight dark:bg-gemini-surfaceElevatedDark shadow-sm border border-gemini-borderLight/40 dark:border-gemini-borderDark' : 'bg-transparent hover:bg-gemini-surfaceLight/50 dark:hover:bg-gemini-surfaceElevatedDark/50';
-                const text = tab.isUnsaved ? 'text-gemini-red font-medium' : (isActive ? 'text-gemini-primaryLight dark:text-gemini-primaryDark font-medium' : 'text-gemini-textMutedLight dark:text-gemini-textMutedDark');
-                
-                el.className = `group flex items-center px-4 py-1.5 rounded-full cursor-pointer min-w-max select-none transition-all duration-200 ${bg}`;
+                const modeMeta = SUPPORTED_MODES.find(m => m.id === tab.modeVal) || SUPPORTED_MODES[0];
+
+                const bg = isActive
+                    ? 'bg-studio-surfaceLight dark:bg-studio-elevatedDark shadow-sm border border-studio-borderLight dark:border-studio-borderDark text-studio-textLight dark:text-studio-textDark'
+                    : 'bg-transparent hover:bg-studio-hoverLight/70 dark:hover:bg-studio-hoverDark/60 text-studio-textMutedLight dark:text-studio-textMutedDark border border-transparent';
+
+                el.className = `group flex items-center px-2.5 py-1 rounded-lg cursor-pointer min-w-max max-w-[190px] select-none transition-all duration-150 ${bg}`;
                 el.onclick = () => switchTab(tab.id);
+                el.onauxclick = (e) => { if (e.button === 1) { e.preventDefault(); closeTab(tab.id); } };
 
                 el.draggable = true;
                 el.ondragstart = (e) => { draggedTabId = tab.id; e.dataTransfer.effectAllowed = 'move'; setTimeout(() => el.classList.add('opacity-40'), 0); };
-                el.ondragover = (e) => { e.preventDefault(); if (draggedTabId && draggedTabId !== tab.id) el.classList.add('ring-2', 'ring-gemini-primaryLight'); };
-                el.ondragleave = () => el.classList.remove('ring-2', 'ring-gemini-primaryLight');
+                el.ondragover = (e) => { e.preventDefault(); if (draggedTabId && draggedTabId !== tab.id) el.classList.add('ring-2', 'ring-studio-accentLight'); };
+                el.ondragleave = () => el.classList.remove('ring-2', 'ring-studio-accentLight');
                 el.ondrop = (e) => {
-                    e.preventDefault(); e.stopPropagation(); el.classList.remove('ring-2', 'ring-gemini-primaryLight');
+                    e.preventDefault(); e.stopPropagation(); el.classList.remove('ring-2', 'ring-studio-accentLight');
                     if (draggedTabId && draggedTabId !== tab.id) {
                         const fromIdx = tabs.findIndex(t => t.id === draggedTabId);
                         const toIdx = tabs.findIndex(t => t.id === tab.id);
-                        if (fromIdx !== -1 && toIdx !== -1) { const [moved] = tabs.splice(fromIdx, 1); tabs.splice(toIdx, 0, moved); renderTabs(); }
+                        if (fromIdx !== -1 && toIdx !== -1) {
+                            const [moved] = tabs.splice(fromIdx, 1);
+                            tabs.splice(toIdx, 0, moved);
+                            renderTabs();
+                        }
                     }
                     draggedTabId = null;
                 };
                 el.ondragend = () => { el.classList.remove('opacity-40'); draggedTabId = null; };
 
+                const dot = document.createElement('span');
+                dot.className = 'w-2 h-2 rounded-full mr-2 flex-shrink-0';
+                dot.style.backgroundColor = tab.isUnsaved ? '#EF4444' : modeMeta.dot;
+                dot.title = tab.isUnsaved ? 'Unsaved changes' : tab.modeLabel;
+
                 const nameSpan = document.createElement('span');
-                nameSpan.className = `text-[13px] mr-2 transition-colors ${text}`;
-                nameSpan.textContent = tab.name + (tab.isUnsaved ? ' *' : '');
-                nameSpan.ondblclick = (e) => { e.stopPropagation(); if(!isActive) switchTab(tab.id); renameActiveTab(); };
+                nameSpan.className = `text-[12.5px] mr-1.5 truncate ${isActive ? 'font-medium' : ''}`;
+                nameSpan.textContent = tab.name;
+                nameSpan.ondblclick = (e) => { e.stopPropagation(); if (!isActive) switchTab(tab.id); renameActiveTab(); };
 
                 const closeBtn = document.createElement('button');
-                closeBtn.className = `p-1 rounded-full hover:bg-gemini-hoverLight dark:hover:bg-gemini-hoverDark text-gemini-textMutedLight dark:text-gemini-textMutedDark opacity-0 group-hover:opacity-100 ${isActive ? 'opacity-100' : ''}`;
+                closeBtn.className = `p-0.5 rounded hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark text-studio-textMutedLight dark:text-studio-textMutedDark opacity-0 group-hover:opacity-100 transition-opacity ${isActive ? 'opacity-70 hover:opacity-100' : ''}`;
                 closeBtn.innerHTML = '<i data-lucide="x" class="w-3 h-3"></i>';
                 closeBtn.onclick = (e) => { e.stopPropagation(); closeTab(tab.id); };
 
-                el.append(nameSpan, closeBtn); bar.appendChild(el);
+                el.append(dot, nameSpan, closeBtn);
+                bar.appendChild(el);
             });
-            lucide.createIcons(); saveSession();
+            lucide.createIcons();
+            saveSession();
+        }
+
+        function loadFileIntoTab(filename, contents, handle = null) {
+            const tab = getActiveTab();
+            if (tab && tab.name.startsWith('Untitled') && !tab.isUnsaved && tab.doc.getValue() === '') {
+                tab.handle = handle;
+                tab.name = filename;
+                const modeInfo = getModeInfo(filename);
+                tab.doc = CodeMirror.Doc(contents, modeInfo.id);
+                tab.doc.markClean();
+                tab.isRenamed = false;
+                updateTabLanguage(tab, modeInfo.id, modeInfo.label);
+                editor.swapDoc(tab.doc);
+                updateEmptyState();
+                renderTabs();
+            } else {
+                createTab(filename, contents, handle);
+            }
+            showToast(`Opened ${filename}`);
         }
 
         function fallbackOpenFile() {
-            const input = document.createElement('input'); input.type = 'file';
-            input.accept = '.txt,.html,.css,.js,.json,.py,.md,.csv,.xml,.c,.cpp,.java,.conf,.ini,.sh,.yaml,.yml';
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.multiple = true;
+            input.accept = '.txt,.html,.css,.js,.ts,.json,.py,.md,.csv,.xml,.c,.cpp,.java,.conf,.ini,.sh,.yaml,.yml';
             input.onchange = (e) => {
-                const file = e.target.files[0]; if (!file) return;
-                const reader = new FileReader();
-                reader.onload = (event) => {
-                    const contents = event.target.result; const tab = getActiveTab();
-                    if (tab && tab.name.startsWith('Untitled') && !tab.isUnsaved && tab.doc.getValue() === '') {
-                        tab.handle = null; tab.name = file.name; const modeInfo = getModeInfo(file.name);
-                        tab.doc = CodeMirror.Doc(contents, modeInfo.id); tab.doc.markClean(); tab.isRenamed = false;
-                        updateTabLanguage(tab, modeInfo.id, modeInfo.label); editor.swapDoc(tab.doc); renderTabs();
-                    } else createTab(file.name, contents, null);
-                    showToast(`Opened ${file.name}`);
-                };
-                reader.readAsText(file);
+                Array.from(e.target.files).forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => loadFileIntoTab(file.name, ev.target.result, null);
+                    reader.readAsText(file);
+                });
             };
             input.click();
         }
 
         function fallbackSaveFile(content, defaultFilename) {
-            const filename = prompt("Enter file name to save:", defaultFilename); if (!filename) return; 
-            const blob = new Blob([content], { type: 'text/plain' }); const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
-            const tab = getActiveTab();
-            if (tab) {
-                tab.name = filename; tab.isUnsaved = false; tab.isRenamed = false; tab.doc.markClean();
-                const modeInfo = getModeInfo(filename); updateTabLanguage(tab, modeInfo.id, modeInfo.label); renderTabs();
-            }
-            showToast("File downloaded to device");
+            showDialog({
+                title: 'Save file',
+                desc: 'Enter a filename to download:',
+                bodyHtml: `<input id="saveas-input" type="text" value="${defaultFilename.replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-lg bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark text-[13.5px] outline-none focus:border-studio-accentLight dark:focus:border-studio-accentDark font-mono">`,
+                buttons: [
+                    { label: 'Cancel', onClick: closeDialog },
+                    {
+                        label: 'Download',
+                        className: 'px-3.5 py-1.5 rounded-lg text-[13px] font-medium bg-studio-accentLight dark:bg-studio-accentDark text-white dark:text-studio-bgDark hover:opacity-90',
+                        onClick: () => {
+                            const filename = document.getElementById('saveas-input').value.trim();
+                            if (!filename) return;
+                            const blob = new Blob([content], { type: 'text/plain' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url; a.download = filename; a.click();
+                            URL.revokeObjectURL(url);
+                            const tab = getActiveTab();
+                            if (tab) {
+                                tab.name = filename; tab.isUnsaved = false; tab.isRenamed = false; tab.doc.markClean();
+                                const modeInfo = getModeInfo(filename);
+                                updateTabLanguage(tab, modeInfo.id, modeInfo.label);
+                            }
+                            closeDialog();
+                            showToast(`Downloaded ${filename}`);
+                        }
+                    }
+                ]
+            });
+            document.getElementById('saveas-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') dialogActions.lastChild.click();
+                if (e.key === 'Escape') closeDialog();
+            });
         }
 
         async function openFile() {
+            if (!window.showOpenFilePicker) return fallbackOpenFile();
             try {
-                const [handle] = await window.showOpenFilePicker({ types: [{ description: 'Text/Code Files', accept: {'text/*': ['.txt', '.html', '.css', '.js', '.json', '.py', '.md', '.csv', '.xml', '.c', '.cpp', '.java', '.conf', '.ini', '.sh', '.yaml', '.yml']} }] });
-                const file = await handle.getFile(); const contents = await file.text(); const tab = getActiveTab();
-                if (tab && tab.name.startsWith('Untitled') && !tab.isUnsaved && tab.doc.getValue() === '') {
-                    tab.handle = handle; tab.name = file.name; const modeInfo = getModeInfo(file.name);
-                    tab.doc = CodeMirror.Doc(contents, modeInfo.id); tab.doc.markClean(); tab.isRenamed = false;
-                    updateTabLanguage(tab, modeInfo.id, modeInfo.label); editor.swapDoc(tab.doc); renderTabs();
-                } else createTab(file.name, contents, handle);
-                showToast(`Opened ${file.name}`);
-            } catch (err) { if (err.name === 'SecurityError' || err.message.includes('cross origin')) fallbackOpenFile(); }
+                const handles = await window.showOpenFilePicker({
+                    multiple: true,
+                    types: [{ description: 'Text/Code Files', accept: {'text/*': ['.txt', '.html', '.css', '.js', '.json', '.py', '.md', '.csv', '.xml', '.c', '.cpp', '.java', '.conf', '.ini', '.sh', '.yaml', '.yml']} }]
+                });
+                for (const handle of handles) {
+                    const file = await handle.getFile();
+                    const contents = await file.text();
+                    loadFileIntoTab(file.name, contents, handle);
+                }
+            } catch (err) {
+                if (err.name === 'SecurityError' || err.message.includes('cross origin')) fallbackOpenFile();
+            }
         }
 
         async function saveFile() {
-            const tab = getActiveTab(); if (!tab) return;
+            const tab = getActiveTab();
+            if (!tab) return;
             if (!tab.handle) return saveFileAs();
             try {
-                const writable = await tab.handle.createWritable(); await writable.write(tab.doc.getValue()); await writable.close();
-                tab.isUnsaved = false; tab.isRenamed = false; tab.doc.markClean(); renderTabs(); showToast("File saved to Drive");
-            } catch (err) { console.error(err); showToast("Failed to save file"); }
+                const writable = await tab.handle.createWritable();
+                await writable.write(tab.doc.getValue());
+                await writable.close();
+                tab.isUnsaved = false; tab.isRenamed = false; tab.doc.markClean();
+                renderTabs();
+                showToast(`Saved ${tab.name}`);
+            } catch (err) {
+                console.error(err);
+                showToast("Failed to save file");
+            }
         }
 
         async function saveFileAs() {
-            const tab = getActiveTab(); if (!tab) return;
+            const tab = getActiveTab();
+            if (!tab) return;
+            if (!window.showSaveFilePicker) return fallbackSaveFile(tab.doc.getValue(), tab.name);
             try {
-                const handle = await window.showSaveFilePicker({ suggestedName: tab.name, types: [{ description: 'Text/Code File', accept: {'text/plain': ['.txt', '.html', '.css', '.js', '.json', '.py', '.md', '.conf', '.ini', '.sh', '.yaml', '.yml']} }] });
-                const writable = await handle.createWritable(); await writable.write(tab.doc.getValue()); await writable.close();
-                const file = await handle.getFile(); tab.handle = handle; tab.name = file.name;
-                const modeInfo = getModeInfo(file.name); updateTabLanguage(tab, modeInfo.id, modeInfo.label);
-                tab.isUnsaved = false; tab.isRenamed = false; tab.doc.markClean(); renderTabs(); showToast("File saved to Drive");
-            } catch (err) { if (err.name === 'SecurityError' || err.message.includes('cross origin')) fallbackSaveFile(tab.doc.getValue(), tab.name); }
+                const handle = await window.showSaveFilePicker({
+                    suggestedName: tab.name,
+                    types: [{ description: 'Text/Code File', accept: {'text/plain': ['.txt', '.html', '.css', '.js', '.json', '.py', '.md', '.conf', '.ini', '.sh', '.yaml', '.yml']} }]
+                });
+                const writable = await handle.createWritable();
+                await writable.write(tab.doc.getValue());
+                await writable.close();
+                const file = await handle.getFile();
+                tab.handle = handle; tab.name = file.name;
+                tab.isUnsaved = false; tab.isRenamed = false; tab.doc.markClean();
+                const modeInfo = getModeInfo(file.name);
+                updateTabLanguage(tab, modeInfo.id, modeInfo.label);
+                showToast(`Saved ${tab.name}`);
+            } catch (err) {
+                if (err.name === 'SecurityError' || err.message.includes('cross origin')) {
+                    fallbackSaveFile(tab.doc.getValue(), tab.name);
+                }
+            }
         }
+
+        // Drag & Drop File Opening
+        const dropOverlay = document.getElementById('drop-overlay');
+        let dragCounter = 0;
+        window.addEventListener('dragenter', (e) => {
+            if (e.dataTransfer && e.dataTransfer.types.includes('Files')) {
+                e.preventDefault();
+                dragCounter++;
+                dropOverlay.classList.remove('hidden');
+            }
+        });
+        window.addEventListener('dragover', (e) => {
+            if (e.dataTransfer && e.dataTransfer.types.includes('Files')) e.preventDefault();
+        });
+        window.addEventListener('dragleave', (e) => {
+            if (e.dataTransfer && e.dataTransfer.types.includes('Files')) {
+                dragCounter--;
+                if (dragCounter <= 0) { dragCounter = 0; dropOverlay.classList.add('hidden'); }
+            }
+        });
+        window.addEventListener('drop', (e) => {
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                e.preventDefault();
+                dragCounter = 0;
+                dropOverlay.classList.add('hidden');
+                Array.from(e.dataTransfer.files).forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => loadFileIntoTab(file.name, ev.target.result, null);
+                    reader.readAsText(file);
+                });
+            }
+        });
 
         let currentFontSize = 14;
         function updateFontSize() {
@@ -628,35 +1115,122 @@
         function zoomOut() { if (currentFontSize > 8) { currentFontSize--; updateFontSize(); } }
 
         function toggleTheme() {
-            isDark = !isDark; document.documentElement.classList.toggle('dark', isDark);
+            isDark = !isDark;
+            document.documentElement.classList.toggle('dark', isDark);
             editor.setOption("theme", isDark ? "material-darker" : "default");
             document.getElementById('theme-icon').setAttribute('data-lucide', isDark ? 'sun' : 'moon');
-            document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#131314' : '#F0F4F9');
-            
+            document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#0D0F12' : '#F4F5F7');
             mermaid.initialize({ startOnLoad: false, theme: isDark ? 'dark' : 'default' });
-            lucide.createIcons(); renderTabs();
-            if (isPreviewActive) updateMarkdownPreview(); 
+            lucide.createIcons();
+            renderTabs();
+            if (isPreviewActive) updateMarkdownPreview();
         }
 
         let isWordWrap = false;
         function toggleWordWrap() {
-            isWordWrap = !isWordWrap; editor.setOption("lineWrapping", isWordWrap);
-            document.getElementById('wrap-icon').classList.toggle('text-gemini-primaryLight', isWordWrap);
-            document.getElementById('wrap-icon').classList.toggle('dark:text-gemini-primaryDark', isWordWrap);
+            isWordWrap = !isWordWrap;
+            editor.setOption("lineWrapping", isWordWrap);
+            document.getElementById('wrap-icon').classList.toggle('text-studio-accentLight', isWordWrap);
+            document.getElementById('wrap-icon').classList.toggle('dark:text-studio-accentDark', isWordWrap);
+            document.getElementById('footer-wrap-status').textContent = isWordWrap ? 'On' : 'Off';
             showToast(isWordWrap ? "Word Wrap enabled" : "Word Wrap disabled");
         }
 
+        // Zen Mode
+        let isZenMode = false;
+        function toggleZenMode() {
+            isZenMode = !isZenMode;
+            document.body.classList.toggle('zen-mode', isZenMode);
+            document.getElementById('editor-wrapper').classList.toggle('zen-editor-pad', isZenMode && !isPreviewActive);
+            const exitBtn = document.getElementById('btn-exit-zen');
+            exitBtn.classList.toggle('hidden', !isZenMode);
+            exitBtn.classList.toggle('flex', isZenMode);
+            setTimeout(() => editor.refresh(), 50);
+            if (isZenMode) showToast("Zen Mode — Press Esc or Alt+Enter to exit");
+        }
+        document.getElementById('btn-zen').onclick = toggleZenMode;
+        document.getElementById('btn-exit-zen').onclick = toggleZenMode;
+
+        // Preview & Resizable Split Pane
         let isPreviewActive = false;
+        let isPreviewExpanded = false;
+        const editorWrapper = document.getElementById('editor-wrapper');
+        const previewPane = document.getElementById('preview-pane');
+        const splitResizer = document.getElementById('split-resizer');
+
         function togglePreview() {
             isPreviewActive = !isPreviewActive;
-            const wrapper = document.getElementById('editor-wrapper'), preview = document.getElementById('markdown-preview');
-            wrapper.classList.toggle('w-full', !isPreviewActive); wrapper.classList.toggle('w-1/2', isPreviewActive);
-            preview.classList.toggle('hidden', !isPreviewActive);
-            document.getElementById('preview-icon').classList.toggle('text-gemini-primaryLight', isPreviewActive);
-            document.getElementById('preview-icon').classList.toggle('dark:text-gemini-primaryDark', isPreviewActive);
-            if (isPreviewActive) updateMarkdownPreview(); setTimeout(() => editor.refresh(), 300);
+            if (!isPreviewActive) isPreviewExpanded = false;
+
+            if (isPreviewActive) {
+                editorWrapper.style.width = '50%';
+                previewPane.style.width = '50%';
+                editorWrapper.classList.remove('hidden');
+                previewPane.classList.remove('hidden');
+                splitResizer.classList.remove('hidden');
+                updateMarkdownPreview();
+            } else {
+                editorWrapper.style.width = '100%';
+                editorWrapper.classList.remove('hidden');
+                previewPane.classList.add('hidden');
+                splitResizer.classList.add('hidden');
+            }
+            document.getElementById('preview-expand-label').textContent = 'Full';
+            setTimeout(() => editor.refresh(), 100);
             showToast(isPreviewActive ? "Markdown Preview enabled" : "Markdown Preview disabled");
         }
+
+        document.getElementById('btn-preview-expand').onclick = () => {
+            isPreviewExpanded = !isPreviewExpanded;
+            if (isPreviewExpanded) {
+                editorWrapper.classList.add('hidden');
+                splitResizer.classList.add('hidden');
+                previewPane.style.width = '100%';
+                document.getElementById('preview-expand-label').textContent = 'Split';
+            } else {
+                editorWrapper.classList.remove('hidden');
+                splitResizer.classList.remove('hidden');
+                editorWrapper.style.width = '50%';
+                previewPane.style.width = '50%';
+                document.getElementById('preview-expand-label').textContent = 'Full';
+                setTimeout(() => editor.refresh(), 50);
+            }
+        };
+
+        document.getElementById('btn-copy-html').onclick = async () => {
+            const html = document.getElementById('markdown-preview').innerHTML;
+            try {
+                await navigator.clipboard.writeText(html);
+                showToast("Rendered HTML copied");
+            } catch {
+                showToast("Copy failed");
+            }
+        };
+
+        // Split Resizer Drag Logic
+        let isResizing = false;
+        splitResizer.addEventListener('mousedown', () => {
+            isResizing = true;
+            splitResizer.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+        });
+        window.addEventListener('mousemove', (e) => {
+            if (!isResizing) return;
+            const mainRect = document.querySelector('main').getBoundingClientRect();
+            const pct = Math.min(80, Math.max(20, ((e.clientX - mainRect.left) / mainRect.width) * 100));
+            editorWrapper.style.width = `${pct}%`;
+            previewPane.style.width = `${100 - pct}%`;
+            editor.refresh();
+        });
+        window.addEventListener('mouseup', () => {
+            if (isResizing) {
+                isResizing = false;
+                splitResizer.classList.remove('dragging');
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+            }
+        });
 
         function autoWrapMermaid(text) {
             const keywords = ['graph', 'flowchart', 'sequenceDiagram', 'classDiagram', 'stateDiagram-v2', 'stateDiagram', 'erDiagram', 'journey', 'gantt', 'pie', 'mindmap', 'timeline', 'gitGraph'];
@@ -665,69 +1239,63 @@
                 return '```mermaid\n' + text.trim() + '\n```';
             }
             const regex = new RegExp(`^(${keywords.join('|')})\\b[\\s\\S]*?(?=\\n{2,}|$)`, 'gm');
-            const chunks = text.split(/(```[\s\S]*?```)/g); 
+            const chunks = text.split(/(```[\s\S]*?```)/g);
             for (let i = 0; i < chunks.length; i++) {
-                if (i % 2 === 0) { 
+                if (i % 2 === 0) {
                     chunks[i] = chunks[i].replace(regex, match => '\n```mermaid\n' + match.trim() + '\n```\n');
                 }
             }
             return chunks.join('');
         }
-        
-        async function updateMarkdownPreview() { 
+
+        async function updateMarkdownPreview() {
             if (!isPreviewActive || typeof marked === 'undefined') return;
             const previewElement = document.getElementById('markdown-preview');
             const tooltip = document.getElementById('graph-tooltip');
-            
+
             try {
                 let rawText = editor.getValue();
                 let processedText = autoWrapMermaid(rawText);
                 previewElement.innerHTML = marked.parse(processedText);
             } catch (err) {
-                previewElement.innerHTML = `<h3 style="color:#d73a49">Markdown Parse Error:</h3><pre>${err.message}</pre>`;
+                previewElement.innerHTML = `<h3 style="color:#EF4444">Markdown Parse Error:</h3><pre>${err.message}</pre>`;
                 return;
             }
-            
+
             if (window.mermaid) {
                 const mermaidBlocks = previewElement.querySelectorAll('code.language-mermaid');
                 for (let i = 0; i < mermaidBlocks.length; i++) {
                     const block = mermaidBlocks[i];
-                    let code = block.textContent.trim(); 
+                    let code = block.textContent.trim();
                     code = code.replace(/\s*:::\s*/g, ':::');
                     code = code.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 
                     const id = `mermaid-graph-${Date.now()}-${i}`;
                     const container = document.createElement('div');
                     container.className = 'mermaid';
-                    
+
                     try {
                         const { svg } = await mermaid.render(id, code);
                         container.innerHTML = svg;
                     } catch (error) {
-                        console.error('Mermaid syntax error caught:', error);
                         container.innerHTML = `
-                            <div style="padding: 20px; color: #b30000; background-color: #ffe6e6; border: 1px solid #b30000; border-radius: 8px; font-family: 'JetBrains Mono', monospace; width: 100%; text-align: left;">
-                                <strong>Syntax Error:</strong><br>
-                                <pre style="background: transparent; color: inherit; white-space: pre-wrap;">${error.message || 'Invalid syntax'}</pre>
+                            <div style="padding: 16px; color: #DC2626; background-color: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.4); border-radius: 10px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; text-align: left;">
+                                <strong>Mermaid Syntax Error:</strong>
+                                <pre style="background: transparent; border: none; padding: 6px 0 0 0; margin: 0; color: inherit; white-space: pre-wrap;">${error.message || 'Invalid syntax'}</pre>
                             </div>`;
                     }
 
-                    if (block.parentElement.tagName === 'PRE') {
-                        block.parentElement.replaceWith(container);
-                    } else {
-                        block.replaceWith(container);
-                    }
+                    if (block.parentElement.tagName === 'PRE') block.parentElement.replaceWith(container);
+                    else block.replaceWith(container);
                 }
                 applyGraphEnhancements(tooltip);
             }
         }
 
-        // Modified: Added timeout to ensure SVG Pan Zoom correctly calculates the 95% space
         function applyGraphEnhancements(tooltip) {
             const svgs = document.querySelectorAll('.mermaid svg');
             svgs.forEach((svg, index) => {
                 if (!svg.id) svg.id = 'mermaid-graph-enhanced-' + index;
-                
                 svg.removeAttribute('height');
                 svg.removeAttribute('width');
                 svg.style.maxWidth = 'none';
@@ -737,11 +1305,7 @@
                     center: true, minZoom: 0.1, maxZoom: 10
                 });
 
-                setTimeout(() => {
-                    pz.resize();
-                    pz.fit();
-                    pz.center();
-                }, 50);
+                setTimeout(() => { pz.resize(); pz.fit(); pz.center(); }, 50);
 
                 const interactiveElements = svg.querySelectorAll('.node, .actor');
                 interactiveElements.forEach(el => {
@@ -750,112 +1314,381 @@
                         const elementId = el.id || 'N/A';
                         const textContent = el.textContent ? el.textContent.trim() : 'No Label';
                         const elementType = el.classList.contains('actor') ? 'Actor / Participant' : 'Node / Step';
-
-                        tooltip.innerHTML = `<strong>Type:</strong> ${elementType}<br><strong>Internal ID:</strong> ${elementId}<br><strong>Label:</strong> ${textContent}`;
+                        tooltip.innerHTML = `<strong>Type:</strong> ${elementType}<br><strong>ID:</strong> ${elementId}<br><strong>Label:</strong> ${textContent}`;
                         tooltip.style.display = 'block';
-                        tooltip.style.left = (e.pageX + 15) + 'px'; tooltip.style.top = (e.pageY + 15) + 'px';
+                        tooltip.style.left = (e.pageX + 15) + 'px';
+                        tooltip.style.top = (e.pageY + 15) + 'px';
                     });
                     el.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
                 });
             });
         }
 
+        // Developer & Text Transform Tools (fixed isSelection bug!)
         function getSelectedTextOrAll() {
-            const selection = editor.getSelection(); return selection ? { text: selection, isSelection: true } : { text: editor.getValue(), isSelection: false };
+            const selection = editor.getSelection();
+            return selection ? { text: selection, isSelection: true } : { text: editor.getValue(), isSelection: false };
         }
-        function replaceText(newText, isSelection) { if (isSelection) editor.replaceSelection(newText); else editor.setValue(newText); }
+        function replaceText(newText, isSelection) {
+            if (isSelection) editor.replaceSelection(newText);
+            else editor.setValue(newText);
+        }
 
-        document.getElementById('btn-format-json').onclick = () => {
-            const { text, isSelection } = getSelectedTextOrAll(); if (!text.trim()) return;
-            try { replaceText(JSON.stringify(JSON.parse(text), null, 4), isSelection); showToast("JSON Formatted"); 
-                const tab = getActiveTab(); if (tab && tab.modeVal !== 'application/json') updateTabLanguage(tab, 'application/json', 'JSON');
-            } catch(e) { showToast("Invalid JSON"); }
+        function formatJSON() {
+            const { text, isSelection } = getSelectedTextOrAll();
+            if (!text.trim()) return;
+            try {
+                replaceText(JSON.stringify(JSON.parse(text), null, 4), isSelection);
+                showToast("JSON Formatted");
+                const tab = getActiveTab();
+                if (tab && tab.modeVal !== 'application/json') updateTabLanguage(tab, 'application/json', 'JSON');
+            } catch (e) { showToast("Invalid JSON"); }
+        }
+        function minifyJSON() {
+            const { text, isSelection } = getSelectedTextOrAll();
+            if (!text.trim()) return;
+            try { replaceText(JSON.stringify(JSON.parse(text)), isSelection); showToast("JSON Minified"); }
+            catch (e) { showToast("Invalid JSON"); }
+        }
+        function encodeB64() {
+            const { text, isSelection } = getSelectedTextOrAll();
+            if (text) { try { replaceText(btoa(text), isSelection); showToast("Base64 Encoded"); } catch (e) { showToast("Invalid characters"); } }
+        }
+        function decodeB64() {
+            const { text, isSelection } = getSelectedTextOrAll();
+            if (text) { try { replaceText(atob(text), isSelection); showToast("Base64 Decoded"); } catch (e) { showToast("Invalid Base64"); } }
+        }
+        function encodeURL() {
+            const { text, isSelection } = getSelectedTextOrAll();
+            if (text) { replaceText(encodeURIComponent(text), isSelection); showToast("URL Encoded"); }
+        }
+        function decodeURL() {
+            const { text, isSelection } = getSelectedTextOrAll();
+            if (text) { try { replaceText(decodeURIComponent(text), isSelection); showToast("URL Decoded"); } catch (e) { showToast("Invalid URL Encoding"); } }
+        }
+        function sortLines() {
+            const { text, isSelection } = getSelectedTextOrAll();
+            if (!text) return;
+            replaceText(text.split('\n').sort((a, b) => a.localeCompare(b)).join('\n'), isSelection);
+            showToast("Lines sorted A → Z");
+        }
+        function deduplicateLines() {
+            const { text, isSelection } = getSelectedTextOrAll();
+            if (!text) return;
+            const unique = [...new Set(text.split('\n'))];
+            replaceText(unique.join('\n'), isSelection);
+            showToast("Duplicate lines removed");
+        }
+        function transformCase(type) {
+            const { text, isSelection } = getSelectedTextOrAll();
+            if (!text) return;
+            replaceText(type === 'upper' ? text.toUpperCase() : text.toLowerCase(), isSelection);
+            showToast(type === 'upper' ? "Converted to UPPERCASE" : "Converted to lowercase");
+        }
+
+        document.getElementById('btn-format-json').onclick = formatJSON;
+        document.getElementById('btn-minify-json').onclick = minifyJSON;
+        document.getElementById('btn-encode-b64').onclick = encodeB64;
+        document.getElementById('btn-decode-b64').onclick = decodeB64;
+        document.getElementById('btn-encode-url').onclick = encodeURL;
+        document.getElementById('btn-decode-url').onclick = decodeURL;
+
+        // Upgraded Find & Replace (Case + Regex)
+        const searchPanel = document.getElementById('search-panel');
+        const findInput = document.getElementById('find-input');
+        const replaceInput = document.getElementById('replace-input');
+        const replaceRow = document.getElementById('replace-row');
+        const searchCount = document.getElementById('search-count');
+        const btnPrev = document.getElementById('btn-find-prev');
+        const btnNext = document.getElementById('btn-find-next');
+        const btnToggleReplace = document.getElementById('btn-toggle-replace');
+        const btnReplace = document.getElementById('btn-replace');
+        const btnReplaceAll = document.getElementById('btn-replace-all');
+        const btnCloseSearch = document.getElementById('btn-close-search');
+        const btnSearchCase = document.getElementById('btn-search-case');
+        const btnSearchRegex = document.getElementById('btn-search-regex');
+
+        let isReplaceOpen = false, isCaseSensitive = false, isRegexSearch = false;
+        let searchMatches = [], matchMarks = [], currentSearchIndex = -1, searchUpdateTimeout;
+
+        CodeMirror.commands.find = () => openSearchPanel(false);
+        CodeMirror.commands.replace = () => openSearchPanel(true);
+
+        btnSearchCase.onclick = () => {
+            isCaseSensitive = !isCaseSensitive;
+            btnSearchCase.classList.toggle('bg-studio-accentLight/15', isCaseSensitive);
+            btnSearchCase.classList.toggle('text-studio-accentLight', isCaseSensitive);
+            btnSearchCase.classList.toggle('dark:text-studio-accentDark', isCaseSensitive);
+            updateSearch();
         };
-        document.getElementById('btn-minify-json').onclick = () => {
-            const { text, isSelection } = getSelectedTextOrAll(); if (!text.trim()) return;
-            try { replaceText(JSON.stringify(JSON.parse(text)), isSelection); showToast("JSON Minified"); } catch(e) { showToast("Invalid JSON"); }
+        btnSearchRegex.onclick = () => {
+            isRegexSearch = !isRegexSearch;
+            btnSearchRegex.classList.toggle('bg-studio-accentLight/15', isRegexSearch);
+            btnSearchRegex.classList.toggle('text-studio-accentLight', isRegexSearch);
+            btnSearchRegex.classList.toggle('dark:text-studio-accentDark', isRegexSearch);
+            updateSearch();
         };
-        document.getElementById('btn-encode-b64').onclick = () => { const { text, isSel } = getSelectedTextOrAll(); if(text) { try{ replaceText(btoa(text), isSel); showToast("Base64 Encoded"); } catch(e){ showToast("Invalid characters"); } } };
-        document.getElementById('btn-decode-b64').onclick = () => { const { text, isSel } = getSelectedTextOrAll(); if(text) { try{ replaceText(atob(text), isSel); showToast("Base64 Decoded"); } catch(e){ showToast("Invalid Base64"); } } };
-        document.getElementById('btn-encode-url').onclick = () => { const { text, isSel } = getSelectedTextOrAll(); if(text) { replaceText(encodeURIComponent(text), isSel); showToast("URL Encoded"); } };
-        document.getElementById('btn-decode-url').onclick = () => { const { text, isSel } = getSelectedTextOrAll(); if(text) { try{ replaceText(decodeURIComponent(text), isSel); showToast("URL Decoded"); } catch(e){ showToast("Invalid URL Encoding"); } } };
-
-        const searchPanel = document.getElementById('search-panel'), findInput = document.getElementById('find-input'), replaceInput = document.getElementById('replace-input'), replaceRow = document.getElementById('replace-row'), searchCount = document.getElementById('search-count'), btnPrev = document.getElementById('btn-find-prev'), btnNext = document.getElementById('btn-find-next'), btnToggleReplace = document.getElementById('btn-toggle-replace'), btnReplace = document.getElementById('btn-replace'), btnReplaceAll = document.getElementById('btn-replace-all'), btnCloseSearch = document.getElementById('btn-close-search');
-        let isReplaceOpen = false, searchMatches = [], matchMarks = [], currentSearchIndex = -1, searchUpdateTimeout;
-
-        CodeMirror.commands.find = () => openSearchPanel(false); CodeMirror.commands.replace = () => openSearchPanel(true);
 
         function openSearchPanel(withReplace = false) {
             searchPanel.classList.remove('hidden');
-            if (withReplace && !isReplaceOpen) toggleReplaceRow(); else if (!withReplace && isReplaceOpen) toggleReplaceRow();
+            if (withReplace && !isReplaceOpen) toggleReplaceRow();
+            else if (!withReplace && isReplaceOpen) toggleReplaceRow();
             findInput.focus();
-            const selection = editor.getSelection(); if (selection && selection.indexOf('\n') === -1) findInput.value = selection; else findInput.select();
+            const selection = editor.getSelection();
+            if (selection && selection.indexOf('\n') === -1) findInput.value = selection;
+            else findInput.select();
             updateSearch();
         }
         function closeSearchPanel() { searchPanel.classList.add('hidden'); clearSearchMarks(); editor.focus(); }
         function toggleReplaceRow() {
-            isReplaceOpen = !isReplaceOpen; replaceRow.classList.toggle('hidden', !isReplaceOpen);
-            btnToggleReplace.innerHTML = isReplaceOpen ? '<i data-lucide="chevron-down" class="w-4 h-4 pointer-events-none"></i>' : '<i data-lucide="chevron-right" class="w-4 h-4 pointer-events-none"></i>'; lucide.createIcons();
+            isReplaceOpen = !isReplaceOpen;
+            replaceRow.classList.toggle('hidden', !isReplaceOpen);
+            btnToggleReplace.innerHTML = isReplaceOpen
+                ? '<i data-lucide="chevron-down" class="w-4 h-4 pointer-events-none"></i>'
+                : '<i data-lucide="chevron-right" class="w-4 h-4 pointer-events-none"></i>';
+            lucide.createIcons();
         }
         function clearSearchMarks() { matchMarks.forEach(m => m.clear()); matchMarks = []; searchMatches = []; }
 
         function updateSearch() {
-            clearSearchMarks(); const query = findInput.value;
-            if (!query) { searchCount.textContent = '0/0'; currentSearchIndex = -1; updateSearchButtons(); return; }
-            const cursor = editor.getSearchCursor(query, {line: 0, ch: 0});
+            clearSearchMarks();
+            const rawQuery = findInput.value;
+            if (!rawQuery) { searchCount.textContent = '0/0'; currentSearchIndex = -1; updateSearchButtons(); return; }
+
+            let query = rawQuery;
+            if (isRegexSearch) {
+                try { query = new RegExp(rawQuery, isCaseSensitive ? 'g' : 'gi'); }
+                catch (e) { searchCount.textContent = 'Err'; currentSearchIndex = -1; updateSearchButtons(); return; }
+            }
+
+            const cursor = editor.getSearchCursor(query, { line: 0, ch: 0 }, { caseFold: !isCaseSensitive });
             while (cursor.findNext()) searchMatches.push({ from: cursor.from(), to: cursor.to() });
+
             if (searchMatches.length > 0) {
                 if (currentSearchIndex < 0 || currentSearchIndex >= searchMatches.length) currentSearchIndex = 0;
                 renderSearchMarks();
-            } else { currentSearchIndex = -1; searchCount.textContent = '0/0'; }
+            } else {
+                currentSearchIndex = -1;
+                searchCount.textContent = '0/0';
+            }
             updateSearchButtons();
         }
 
         function renderSearchMarks() {
-            matchMarks.forEach(m => m.clear()); matchMarks = [];
-            searchMatches.forEach((pos, idx) => { matchMarks.push(editor.markText(pos.from, pos.to, { className: (idx === currentSearchIndex) ? 'cm-search-active' : 'cm-search-highlight' })); });
+            matchMarks.forEach(m => m.clear());
+            matchMarks = [];
+            searchMatches.forEach((pos, idx) => {
+                matchMarks.push(editor.markText(pos.from, pos.to, { className: (idx === currentSearchIndex) ? 'cm-search-active' : 'cm-search-highlight' }));
+            });
             if (currentSearchIndex >= 0 && currentSearchIndex < searchMatches.length) {
-                searchCount.textContent = `${currentSearchIndex + 1} of ${searchMatches.length}`; editor.scrollIntoView(searchMatches[currentSearchIndex], 50);
+                searchCount.textContent = `${currentSearchIndex + 1}/${searchMatches.length}`;
+                editor.scrollIntoView(searchMatches[currentSearchIndex], 50);
             }
         }
         function updateSearchButtons() {
-            const disableNav = searchMatches.length <= 1; btnPrev.disabled = disableNav; btnNext.disabled = disableNav;
-            const disableReplace = searchMatches.length === 0; btnReplace.disabled = disableReplace; btnReplaceAll.disabled = disableReplace;
+            const disableNav = searchMatches.length <= 1;
+            btnPrev.disabled = disableNav; btnNext.disabled = disableNav;
+            const disableReplace = searchMatches.length === 0;
+            btnReplace.disabled = disableReplace; btnReplaceAll.disabled = disableReplace;
             [btnReplace, btnReplaceAll].forEach(btn => btn.classList.toggle('opacity-40', disableReplace));
         }
 
         function findNext() { if (searchMatches.length <= 1) return; currentSearchIndex = (currentSearchIndex + 1) % searchMatches.length; renderSearchMarks(); }
         function findPrev() { if (searchMatches.length <= 1) return; currentSearchIndex = (currentSearchIndex - 1 + searchMatches.length) % searchMatches.length; renderSearchMarks(); }
-        function performReplace() { if (currentSearchIndex >= 0 && currentSearchIndex < searchMatches.length) { editor.replaceRange(replaceInput.value, searchMatches[currentSearchIndex].from, searchMatches[currentSearchIndex].to); updateSearch(); } }
-        function performReplaceAll() { if (searchMatches.length === 0) return; editor.operation(() => { for (let i = searchMatches.length - 1; i >= 0; i--) { const pos = searchMatches[i]; editor.replaceRange(replaceInput.value, pos.from, pos.to); } }); updateSearch(); }
+        function performReplace() {
+            if (currentSearchIndex >= 0 && currentSearchIndex < searchMatches.length) {
+                editor.replaceRange(replaceInput.value, searchMatches[currentSearchIndex].from, searchMatches[currentSearchIndex].to);
+                updateSearch();
+            }
+        }
+        function performReplaceAll() {
+            if (searchMatches.length === 0) return;
+            editor.operation(() => {
+                for (let i = searchMatches.length - 1; i >= 0; i--) {
+                    editor.replaceRange(replaceInput.value, searchMatches[i].from, searchMatches[i].to);
+                }
+            });
+            updateSearch();
+        }
 
-        findInput.addEventListener('input', () => { clearTimeout(searchUpdateTimeout); searchUpdateTimeout = setTimeout(updateSearch, 200); });
-        findInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.shiftKey ? findPrev() : findNext(); } else if (e.key === 'Escape') closeSearchPanel(); });
-        replaceInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.shiftKey ? performReplaceAll() : performReplace(); } else if (e.key === 'Escape') closeSearchPanel(); });
-        btnToggleReplace.addEventListener('click', toggleReplaceRow); btnPrev.addEventListener('click', findPrev); btnNext.addEventListener('click', findNext);
-        btnCloseSearch.addEventListener('click', closeSearchPanel); btnReplace.addEventListener('click', performReplace); btnReplaceAll.addEventListener('click', performReplaceAll);
+        findInput.addEventListener('input', () => { clearTimeout(searchUpdateTimeout); searchUpdateTimeout = setTimeout(updateSearch, 180); });
+        findInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); e.shiftKey ? findPrev() : findNext(); }
+            else if (e.key === 'Escape') closeSearchPanel();
+        });
+        replaceInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); e.shiftKey ? performReplaceAll() : performReplace(); }
+            else if (e.key === 'Escape') closeSearchPanel();
+        });
+        btnToggleReplace.addEventListener('click', toggleReplaceRow);
+        btnPrev.addEventListener('click', findPrev);
+        btnNext.addEventListener('click', findNext);
+        btnCloseSearch.addEventListener('click', closeSearchPanel);
+        btnReplace.addEventListener('click', performReplace);
+        btnReplaceAll.addEventListener('click', performReplaceAll);
 
+        // Command Palette
+        const cmdModal = document.getElementById('cmd-modal');
+        const cmdInput = document.getElementById('cmd-input');
+        const cmdList = document.getElementById('cmd-list');
+        let cmdItems = [], cmdActiveIdx = 0;
+
+        function buildCommands() {
+            const list = [
+                { group: 'File', label: 'New Tab', shortcut: 'Ctrl+M', icon: 'file-plus', action: () => createTab() },
+                { group: 'File', label: 'Open File...', shortcut: 'Ctrl+O', icon: 'folder-open', action: openFile },
+                { group: 'File', label: 'Save File', shortcut: 'Ctrl+S', icon: 'save', action: saveFile },
+                { group: 'File', label: 'Save File As...', shortcut: 'Ctrl+Shift+S', icon: 'download', action: saveFileAs },
+                { group: 'File', label: 'Rename Active File', icon: 'edit-3', action: renameActiveTab },
+                { group: 'File', label: 'File Inspector', icon: 'info', action: showFileInspector },
+                { group: 'View', label: 'Toggle Zen Focus Mode', shortcut: 'Alt+Enter', icon: 'maximize-2', action: toggleZenMode },
+                { group: 'View', label: 'Toggle Dark / Light Theme', icon: 'moon', action: toggleTheme },
+                { group: 'View', label: 'Toggle Word Wrap', shortcut: 'Alt+Z', icon: 'wrap-text', action: toggleWordWrap },
+                { group: 'View', label: 'Find & Replace', shortcut: 'Ctrl+F', icon: 'search', action: () => openSearchPanel(true) },
+                { group: 'View', label: 'Zoom In', shortcut: 'Ctrl++', icon: 'zoom-in', action: zoomIn },
+                { group: 'View', label: 'Zoom Out', shortcut: 'Ctrl+-', icon: 'zoom-out', action: zoomOut },
+                { group: 'Tools', label: 'Format JSON', icon: 'braces', action: formatJSON },
+                { group: 'Tools', label: 'Minify JSON', icon: 'minimize-2', action: minifyJSON },
+                { group: 'Tools', label: 'Base64 Encode', icon: 'hash', action: encodeB64 },
+                { group: 'Tools', label: 'Base64 Decode', icon: 'file-code-2', action: decodeB64 },
+                { group: 'Tools', label: 'URL Encode', icon: 'link', action: encodeURL },
+                { group: 'Tools', label: 'URL Decode', icon: 'link-2-off', action: decodeURL },
+                { group: 'Tools', label: 'Sort Lines A → Z', icon: 'arrow-up-down', action: sortLines },
+                { group: 'Tools', label: 'Deduplicate Lines', icon: 'list-filter', action: deduplicateLines },
+                { group: 'Tools', label: 'Transform to UPPERCASE', icon: 'type', action: () => transformCase('upper') },
+                { group: 'Tools', label: 'Transform to lowercase', icon: 'type', action: () => transformCase('lower') },
+                { group: 'Snippets', label: 'Insert Mermaid Flowchart', icon: 'git-fork', action: () => insertSample('mermaid') },
+                { group: 'Snippets', label: 'Insert Markdown Table', icon: 'table', action: () => insertSample('table') },
+            ];
+            const activeTab = getActiveTab();
+            if (activeTab && activeTab.modeVal === 'markdown') {
+                list.unshift({ group: 'View', label: 'Toggle Markdown Live Preview', shortcut: 'Alt+P', icon: 'columns-2', action: togglePreview });
+            }
+            tabs.forEach(t => {
+                list.push({ group: 'Switch Tab', label: `Tab: ${t.name}`, icon: 'file-text', action: () => switchTab(t.id) });
+            });
+            SUPPORTED_MODES.forEach(m => {
+                list.push({ group: 'Language', label: `Mode: ${m.label}`, icon: 'code-2', action: () => { const t = getActiveTab(); if (t) updateTabLanguage(t, m.id, m.label); } });
+            });
+            return list;
+        }
+
+        function openCommandPalette() {
+            cmdInput.value = '';
+            cmdActiveIdx = 0;
+            renderCommandList('');
+            cmdModal.classList.remove('hidden');
+            cmdInput.focus();
+        }
+        function closeCommandPalette() {
+            cmdModal.classList.add('hidden');
+            editor.focus();
+        }
+        function renderCommandList(query) {
+            const all = buildCommands();
+            const q = query.trim().toLowerCase();
+            cmdItems = q ? all.filter(c => c.label.toLowerCase().includes(q) || c.group.toLowerCase().includes(q)) : all;
+            if (cmdActiveIdx >= cmdItems.length) cmdActiveIdx = 0;
+
+            cmdList.innerHTML = '';
+            if (cmdItems.length === 0) {
+                cmdList.innerHTML = `<div class="px-4 py-6 text-center text-[13px] text-studio-textMutedLight dark:text-studio-textMutedDark">No matching commands</div>`;
+                return;
+            }
+            cmdItems.forEach((item, idx) => {
+                const row = document.createElement('button');
+                const isSel = idx === cmdActiveIdx;
+                row.className = `w-full flex items-center justify-between px-4 py-2 text-left text-[13px] transition-colors ${isSel ? 'bg-studio-accentLight/12 dark:bg-studio-accentDark/15 text-studio-accentLight dark:text-studio-accentDark' : 'hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark'}`;
+                row.innerHTML = `
+                    <span class="flex items-center space-x-3 min-w-0">
+                        <i data-lucide="${item.icon}" class="w-4 h-4 flex-shrink-0 opacity-75"></i>
+                        <span class="truncate font-medium">${item.label}</span>
+                        <span class="text-[11px] opacity-55 flex-shrink-0">${item.group}</span>
+                    </span>
+                    ${item.shortcut ? `<kbd class="ml-2 flex-shrink-0">${item.shortcut}</kbd>` : ''}
+                `;
+                row.onclick = () => { closeCommandPalette(); item.action(); };
+                cmdList.appendChild(row);
+            });
+            lucide.createIcons();
+            const activeRow = cmdList.children[cmdActiveIdx];
+            if (activeRow) activeRow.scrollIntoView({ block: 'nearest' });
+        }
+
+        cmdInput.addEventListener('input', () => { cmdActiveIdx = 0; renderCommandList(cmdInput.value); });
+        cmdInput.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown') { e.preventDefault(); cmdActiveIdx = (cmdActiveIdx + 1) % Math.max(1, cmdItems.length); renderCommandList(cmdInput.value); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); cmdActiveIdx = (cmdActiveIdx - 1 + Math.max(1, cmdItems.length)) % Math.max(1, cmdItems.length); renderCommandList(cmdInput.value); }
+            else if (e.key === 'Enter' && cmdItems[cmdActiveIdx]) { e.preventDefault(); const fn = cmdItems[cmdActiveIdx].action; closeCommandPalette(); fn(); }
+            else if (e.key === 'Escape') closeCommandPalette();
+        });
+        cmdModal.addEventListener('click', (e) => { if (e.target === cmdModal) closeCommandPalette(); });
+
+        function insertSample(type) {
+            if (type === 'mermaid') {
+                const sample = `# Architecture Flow\n\nEdit the Mermaid diagram below and pan/zoom the live preview!\n\n\`\`\`mermaid\nflowchart LR\n    A[User Input] --> B{Parser}\n    B -->|Valid| C[Render Preview]\n    B -->|Error| D[Syntax Guard]\n    C --> E((Pan & Zoom))\n\`\`\`\n`;
+                const tab = getActiveTab();
+                if (tab && tab.doc.getValue() === '') {
+                    tab.name = 'architecture.md';
+                    tab.doc.setValue(sample);
+                    updateTabLanguage(tab, 'markdown', 'Markdown');
+                    if (!isPreviewActive) togglePreview();
+                } else {
+                    editor.replaceSelection(sample);
+                }
+            } else if (type === 'json') {
+                const sample = `{\n    "app": "S-Text Studio",\n    "version": 2,\n    "features": ["Command Palette", "Zen Mode", "Mermaid Studio"]\n}`;
+                const tab = getActiveTab();
+                if (tab && tab.doc.getValue() === '') {
+                    tab.name = 'config.json';
+                    tab.doc.setValue(sample);
+                    updateTabLanguage(tab, 'application/json', 'JSON');
+                }
+            } else if (type === 'table') {
+                editor.replaceSelection(`\n| Column A | Column B | Status |\n| :--- | :--- | :--- |\n| Item 1 | Description | Ready |\n`);
+            }
+        }
+
+        // Quick-Start & Button Bindings
         document.getElementById('btn-new').onclick = () => createTab();
         document.getElementById('btn-open').onclick = openFile;
         document.getElementById('btn-save').onclick = saveFile;
         document.getElementById('btn-saveas').onclick = saveFileAs;
         document.getElementById('btn-theme').onclick = toggleTheme;
         document.getElementById('btn-wrap').onclick = toggleWordWrap;
+        document.getElementById('footer-btn-wrap').onclick = toggleWordWrap;
         document.getElementById('btn-search').onclick = () => openSearchPanel();
         document.getElementById('btn-preview').onclick = togglePreview;
         document.getElementById('btn-rename').onclick = renameActiveTab;
-        document.getElementById('btn-info').onclick = () => { const t = getActiveTab(); if(t) alert(`File Name: ${t.name}\nLanguage: ${t.modeLabel}`); };
+        document.getElementById('btn-info').onclick = showFileInspector;
+        document.getElementById('btn-cmd-palette').onclick = openCommandPalette;
+        document.getElementById('btn-menu-cmd').onclick = openCommandPalette;
         document.getElementById('btn-zoom-in').onclick = (e) => { e.stopPropagation(); zoomIn(); };
         document.getElementById('btn-zoom-out').onclick = (e) => { e.stopPropagation(); zoomOut(); };
-        
-        const menuToggle = document.getElementById('btn-menu-toggle'); const dropdownMenu = document.getElementById('dropdown-menu');
-        menuToggle.addEventListener('click', (e) => { e.stopPropagation(); dropdownMenu.classList.toggle('hidden'); });
-        document.addEventListener('click', (e) => { if (!dropdownMenu.contains(e.target) && !menuToggle.contains(e.target)) dropdownMenu.classList.add('hidden'); });
-        dropdownMenu.querySelectorAll('button').forEach(btn => { if (!['btn-zoom-in', 'btn-zoom-out', 'btn-language-select'].includes(btn.id) && !btn.closest('#language-dropdown')) btn.addEventListener('click', () => dropdownMenu.classList.add('hidden')); });
 
+        document.getElementById('btn-dismiss-empty').onclick = () => { emptyStateDismissed = true; updateEmptyState(); editor.focus(); };
+        document.getElementById('qs-open').onclick = openFile;
+        document.getElementById('qs-cmd').onclick = openCommandPalette;
+        document.getElementById('qs-markdown').onclick = () => insertSample('mermaid');
+        document.getElementById('qs-json').onclick = () => insertSample('json');
+
+        const menuToggle = document.getElementById('btn-menu-toggle');
+        const dropdownMenu = document.getElementById('dropdown-menu');
+        menuToggle.addEventListener('click', (e) => { e.stopPropagation(); dropdownMenu.classList.toggle('hidden'); });
+        document.addEventListener('click', (e) => {
+            if (!dropdownMenu.contains(e.target) && !menuToggle.contains(e.target)) dropdownMenu.classList.add('hidden');
+        });
+        dropdownMenu.querySelectorAll('button').forEach(btn => {
+            if (!['btn-zoom-in', 'btn-zoom-out'].includes(btn.id)) {
+                btn.addEventListener('click', () => dropdownMenu.classList.add('hidden'));
+            }
+        });
+
+        // Keyboard Shortcuts
         window.addEventListener('keydown', (e) => {
-            if (e.ctrlKey || e.metaKey) {
+            if ((e.ctrlKey || e.metaKey) && !e.altKey) {
                 switch (e.key.toLowerCase()) {
+                    case 'k': e.preventDefault(); cmdModal.classList.contains('hidden') ? openCommandPalette() : closeCommandPalette(); break;
                     case 's': e.preventDefault(); e.shiftKey ? saveFileAs() : saveFile(); break;
                     case 'o': e.preventDefault(); openFile(); break;
                     case 'm': e.preventDefault(); createTab(); break;
@@ -867,28 +1700,56 @@
             } else if (e.altKey) {
                 if (e.key.toLowerCase() === 'z') { e.preventDefault(); toggleWordWrap(); }
                 if (e.key.toLowerCase() === 'p' && !document.getElementById('btn-preview').classList.contains('hidden')) { e.preventDefault(); togglePreview(); }
+                if (e.key === 'Enter') { e.preventDefault(); toggleZenMode(); }
+            } else if (e.key === 'Escape') {
+                if (!cmdModal.classList.contains('hidden')) closeCommandPalette();
+                else if (!dialogModal.classList.contains('hidden')) closeDialog();
+                else if (isZenMode) toggleZenMode();
             }
         });
 
         function updateDocumentStats() {
             const val = editor.getValue();
-            document.getElementById('document-stats').textContent = `Words: ${val.trim() ? val.trim().split(/\s+/).length : 0} | Chars: ${val.length}`;
-            const pos = editor.getCursor(); document.getElementById('cursor-position').textContent = `Ln ${pos.line + 1}, Col ${pos.ch + 1}`;
+            const lines = editor.lineCount();
+            const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+            document.getElementById('document-stats').textContent = `Lines: ${lines} | Words: ${words} | Chars: ${val.length}`;
+            const pos = editor.getCursor();
+            document.getElementById('cursor-position').textContent = `Ln ${pos.line + 1}, Col ${pos.ch + 1}`;
+
+            const sel = editor.getSelection();
+            const selEl = document.getElementById('selection-stats');
+            if (sel && sel.length > 0) {
+                selEl.textContent = `Sel: ${sel.length}`;
+                selEl.classList.remove('hidden');
+            } else {
+                selEl.classList.add('hidden');
+            }
+
+            const tab = getActiveTab();
+            const readEl = document.getElementById('reading-time');
+            if (tab && tab.modeVal === 'markdown' && words > 0) {
+                readEl.textContent = `~${Math.max(1, Math.ceil(words / 200))} min read`;
+                readEl.classList.remove('hidden');
+            } else {
+                readEl.classList.add('hidden');
+            }
         }
         editor.on('cursorActivity', updateDocumentStats);
 
-        window.addEventListener('beforeunload', (e) => { if (tabs.some(t => t.isUnsaved)) { e.preventDefault(); e.returnValue = ''; } });
+        window.addEventListener('beforeunload', (e) => {
+            if (tabs.some(t => t.isUnsaved)) { e.preventDefault(); e.returnValue = ''; }
+        });
 
         if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) toggleTheme();
         restoreSession();
 
+        // PWA Install & Update Hooks
         let deferredPrompt;
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
             document.getElementById('btn-install').classList.remove('hidden');
         });
-
         document.getElementById('btn-install').onclick = async () => {
             if (deferredPrompt) {
                 deferredPrompt.prompt();
@@ -897,7 +1758,6 @@
                 deferredPrompt = null;
             }
         };
-
         window.addEventListener('appinstalled', () => {
             deferredPrompt = null;
             document.getElementById('btn-install').classList.add('hidden');
@@ -919,10 +1779,9 @@
                     });
                 }).catch(err => console.log('SW registration failed: ', err));
             });
-
             document.getElementById('btn-update-app').onclick = () => {
                 navigator.serviceWorker.getRegistrations().then(regs => {
-                    for(let reg of regs) reg.unregister();
+                    for (let reg of regs) reg.unregister();
                     window.location.reload(true);
                 });
             };
@@ -931,28 +1790,12 @@
         if ('launchQueue' in window) {
             window.launchQueue.setConsumer(async (launchParams) => {
                 if (!launchParams.files || !launchParams.files.length) return;
-                
                 for (const handle of launchParams.files) {
                     if (handle.kind === 'file') {
                         try {
                             const file = await handle.getFile();
                             const contents = await file.text();
-                            
-                            const activeTab = getActiveTab();
-                            if (activeTab && activeTab.name.startsWith('Untitled') && !activeTab.isUnsaved && activeTab.doc.getValue() === '') {
-                                activeTab.handle = handle;
-                                activeTab.name = file.name;
-                                const modeInfo = getModeInfo(file.name);
-                                activeTab.doc = CodeMirror.Doc(contents, modeInfo.id);
-                                activeTab.doc.markClean();
-                                activeTab.isRenamed = false;
-                                updateTabLanguage(activeTab, modeInfo.id, modeInfo.label);
-                                editor.swapDoc(activeTab.doc);
-                                renderTabs();
-                            } else {
-                                createTab(file.name, contents, handle);
-                            }
-                            showToast(`Opened ${file.name}`);
+                            loadFileIntoTab(file.name, contents, handle);
                         } catch (err) {
                             showToast("Failed to open file from OS");
                         }
