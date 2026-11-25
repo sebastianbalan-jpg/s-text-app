@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stext-cache-v3';
+const CACHE_NAME = 'stext-cache-v4';
 
 // Add all static assets here so the app works completely offline
 const urlsToCache = [

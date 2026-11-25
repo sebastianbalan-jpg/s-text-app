@@ -343,6 +343,15 @@
                 <i data-lucide="git-compare" class="w-4 h-4"></i>
             </button>
 
+            <button id="btn-snapshots" class="w-8 h-8 rounded-lg flex items-center justify-center text-studio-textMutedLight dark:text-studio-textMutedDark hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors" title="Time-Travel Snapshots">
+                <i data-lucide="history" class="w-4 h-4"></i>
+            </button>
+
+            <button id="btn-run-js" class="hidden h-8 px-2.5 rounded-lg flex items-center space-x-1.5 text-[12px] font-medium bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors" title="Run JavaScript (Ctrl+Enter)">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">Run</span>
+            </button>
+
             <button id="btn-preview" class="hidden h-8 px-2.5 rounded-lg flex items-center space-x-1.5 text-[12px] font-medium bg-studio-accentLight/10 dark:bg-studio-accentDark/15 text-studio-accentLight dark:text-studio-accentDark hover:bg-studio-accentLight/20 dark:hover:bg-studio-accentDark/25 transition-colors" title="Toggle Live Preview (Alt+P)">
                 <i data-lucide="columns-2" class="w-3.5 h-3.5" id="preview-icon"></i>
                 <span class="hidden sm:inline">Preview</span>
@@ -547,6 +556,21 @@
                     <button id="btn-replace-all" class="h-8 px-2.5 text-[12px] font-medium bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark rounded-lg hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark">All</button>
                 </div>
             </div>
+            <!-- Sandboxed JS Live Console Drawer -->
+            <div id="console-drawer" class="hidden absolute bottom-0 left-0 right-0 h-48 z-30 bg-studio-elevatedLight/95 dark:bg-studio-elevatedDark/95 backdrop-blur-md border-t border-studio-borderLight dark:border-studio-borderDark flex flex-col">
+                <div class="h-8 px-3 border-b border-studio-borderLight dark:border-studio-borderDark flex items-center justify-between flex-shrink-0">
+                    <div class="flex items-center space-x-2 text-[11.5px] font-semibold">
+                        <i data-lucide="terminal" class="w-3.5 h-3.5 text-emerald-500"></i>
+                        <span>JS Console</span>
+                        <span id="console-timing" class="font-mono font-normal text-studio-textMutedLight dark:text-studio-textMutedDark"></span>
+                    </div>
+                    <div class="flex items-center space-x-1">
+                        <button id="btn-console-clear" class="px-2 py-0.5 rounded text-[11px] hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark text-studio-textMutedLight">Clear</button>
+                        <button id="btn-console-close" class="p-1 rounded hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark text-studio-textMutedLight"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                </div>
+                <div id="console-output" class="flex-grow overflow-y-auto p-2.5 font-mono text-[12px] space-y-1"></div>
+            </div>
         </div>
 
         <!-- Draggable Split Resizer -->
@@ -574,6 +598,7 @@
             <div id="markdown-preview" class="flex-grow p-6 overflow-y-auto markdown-body max-w-none"></div>
             <iframe id="html-preview-frame" sandbox="allow-scripts" class="hidden flex-grow w-full bg-white border-0"></iframe>
             <div id="svg-preview-box" class="hidden flex-grow w-full p-6 overflow-auto flex items-center justify-center svg-checkerboard"></div>
+            <div id="table-preview-box" class="hidden flex-grow w-full p-4 overflow-auto flex flex-col space-y-3"></div>
         </div>
 
         <!-- Tab-to-Tab Diff Compare View -->
@@ -668,7 +693,8 @@
             { id: 'clike', label: 'C/C++/Java/C#', dot: '#6366F1' },
             { id: 'properties', label: 'Config / INI', dot: '#6B7280' },
             { id: 'shell', label: 'Shell / Bash', dot: '#22C55E' },
-            { id: 'yaml', label: 'YAML', dot: '#EC4899' }
+            { id: 'yaml', label: 'YAML', dot: '#EC4899' },
+            { id: 'text/csv', label: 'CSV / Table', dot: '#14B8A6' }
         ];
 
         let sessionSaveTimeout;
@@ -775,7 +801,7 @@
                 'html':'htmlmixed','htm':'htmlmixed','css':'css','py':'python','md':'markdown',
                 'xml':'xml','svg':'xml','c':'clike','cpp':'clike','java':'clike','cs':'clike',
                 'conf':'properties','ini':'properties','properties':'properties','sh':'shell',
-                'bash':'shell','yaml':'yaml','yml':'yaml'
+                'bash':'shell','yaml':'yaml','yml':'yaml','csv':'text/csv'
             };
             return SUPPORTED_MODES.find(m => m.id === (map[ext] || 'text/plain')) || SUPPORTED_MODES[0];
         }
@@ -795,14 +821,17 @@
         const closedTabsStack = [];
         function isPreviewable(tab) {
             if (!tab) return false;
-            if (tab.modeVal === 'markdown' || tab.modeVal === 'htmlmixed') return true;
+            if (tab.modeVal === 'markdown' || tab.modeVal === 'htmlmixed' || tab.modeVal === 'text/csv') return true;
+            if (tab.modeVal === 'application/json' && tab.doc.getValue().trim().startsWith('[')) return true;
             if (tab.modeVal === 'xml' && (tab.name.toLowerCase().endsWith('.svg') || tab.doc.getValue().trim().startsWith('<svg'))) return true;
             return false;
         }
 
         function updatePreviewVisibility(modeVal) {
             const btnPreview = document.getElementById('btn-preview');
+            const btnRunJs = document.getElementById('btn-run-js');
             const tab = getActiveTab();
+            btnRunJs.classList.toggle('hidden', !(tab && tab.modeVal === 'javascript'));
             if (isPreviewable(tab)) {
                 btnPreview.classList.remove('hidden');
             } else {
@@ -1306,11 +1335,13 @@
             const mdBox = document.getElementById('markdown-preview');
             const htmlFrame = document.getElementById('html-preview-frame');
             const svgBox = document.getElementById('svg-preview-box');
+            const tableBox = document.getElementById('table-preview-box');
             const badge = document.getElementById('preview-mode-badge');
 
             mdBox.classList.add('hidden');
             htmlFrame.classList.add('hidden');
             svgBox.classList.add('hidden');
+            tableBox.classList.add('hidden');
 
             if (tab.modeVal === 'htmlmixed') {
                 badge.textContent = 'HTML Sandbox';
@@ -1320,11 +1351,94 @@
                 badge.textContent = 'SVG Canvas';
                 svgBox.classList.remove('hidden');
                 svgBox.innerHTML = editor.getValue();
+            } else if (tab.modeVal === 'text/csv' || (tab.modeVal === 'application/json' && editor.getValue().trim().startsWith('['))) {
+                badge.textContent = tab.modeVal === 'text/csv' ? 'CSV Data Table' : 'JSON Table';
+                tableBox.classList.remove('hidden');
+                renderDataTable(tableBox, editor.getValue(), tab.modeVal === 'text/csv');
             } else {
                 badge.textContent = 'Markdown & Mermaid';
                 mdBox.classList.remove('hidden');
                 updateMarkdownPreview();
             }
+        }
+
+        function parseCSVRows(text) {
+            const rows = [];
+            let cur = [], val = '', inQuotes = false;
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i], next = text[i + 1];
+                if (ch === '"' && inQuotes && next === '"') { val += '"'; i++; }
+                else if (ch === '"') inQuotes = !inQuotes;
+                else if (ch === ',' && !inQuotes) { cur.push(val); val = ''; }
+                else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+                    if (ch === '\r' && next === '\n') i++;
+                    cur.push(val);
+                    if (cur.some(c => c !== '')) rows.push(cur);
+                    cur = []; val = '';
+                } else { val += ch; }
+            }
+            if (val !== '' || cur.length) { cur.push(val); rows.push(cur); }
+            return rows;
+        }
+
+        function renderDataTable(container, rawText, isCsv) {
+            let headers = [], rows = [];
+            try {
+                if (isCsv) {
+                    const parsed = parseCSVRows(rawText.trim());
+                    if (!parsed.length) { container.innerHTML = '<div class="text-sm text-studio-textMutedLight">Empty CSV</div>'; return; }
+                    headers = parsed[0];
+                    rows = parsed.slice(1);
+                } else {
+                    const arr = JSON.parse(rawText);
+                    if (!Array.isArray(arr) || !arr.length) { container.innerHTML = '<div class="text-sm text-studio-textMutedLight">JSON array is empty</div>'; return; }
+                    headers = [...new Set(arr.flatMap(o => (o && typeof o === 'object') ? Object.keys(o) : ['value']))];
+                    rows = arr.map(o => headers.map(h => (o && typeof o === 'object') ? (typeof o[h] === 'object' ? JSON.stringify(o[h]) : (o[h] ?? '')) : String(o)));
+                }
+            } catch (e) {
+                container.innerHTML = `<div class="p-3 rounded-lg bg-red-500/10 text-red-500 text-xs font-mono">Parse error: ${e.message}</div>`;
+                return;
+            }
+
+            let filterQuery = '', sortCol = -1, sortAsc = true;
+            container.innerHTML = `
+                <div class="flex items-center justify-between gap-2 flex-shrink-0">
+                    <input id="tbl-filter" type="text" placeholder="Filter rows..." class="px-3 py-1.5 text-xs rounded-lg bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark outline-none w-56">
+                    <span id="tbl-meta" class="text-xs font-mono text-studio-textMutedLight dark:text-studio-textMutedDark">${rows.length} rows × ${headers.length} cols</span>
+                </div>
+                <div class="overflow-auto flex-grow border border-studio-borderLight dark:border-studio-borderDark rounded-xl">
+                    <table class="w-full text-left border-collapse text-xs font-mono">
+                        <thead class="sticky top-0 bg-studio-elevatedLight dark:bg-studio-elevatedDark border-b border-studio-borderLight dark:border-studio-borderDark">
+                            <tr>${headers.map((h, i) => `<th data-col="${i}" class="px-3 py-2 font-semibold cursor-pointer hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark select-none whitespace-nowrap">${String(h).replace(/</g,'&lt;')}</th>`).join('')}</tr>
+                        </thead>
+                        <tbody id="tbl-body"></tbody>
+                    </table>
+                </div>`;
+
+            const drawBody = () => {
+                const q = filterQuery.toLowerCase();
+                let view = q ? rows.filter(r => r.some(c => String(c).toLowerCase().includes(q))) : [...rows];
+                if (sortCol >= 0) {
+                    view.sort((a, b) => {
+                        const av = String(a[sortCol] ?? ''), bv = String(b[sortCol] ?? '');
+                        return sortAsc ? av.localeCompare(bv, undefined, { numeric: true }) : bv.localeCompare(av, undefined, { numeric: true });
+                    });
+                }
+                container.querySelector('#tbl-meta').textContent = `${view.length} / ${rows.length} rows × ${headers.length} cols`;
+                container.querySelector('#tbl-body').innerHTML = view.slice(0, 500).map(r =>
+                    `<tr class="border-b border-studio-borderLight/50 dark:border-studio-borderDark/50 hover:bg-studio-hoverLight/50 dark:hover:bg-studio-hoverDark/40">${headers.map((_, i) => `<td class="px-3 py-1.5 whitespace-nowrap">${String(r[i] ?? '').replace(/</g,'&lt;')}</td>`).join('')}</tr>`
+                ).join('');
+            };
+
+            container.querySelector('#tbl-filter').addEventListener('input', (e) => { filterQuery = e.target.value; drawBody(); });
+            container.querySelectorAll('th[data-col]').forEach(th => {
+                th.addEventListener('click', () => {
+                    const c = Number(th.getAttribute('data-col'));
+                    if (sortCol === c) sortAsc = !sortAsc; else { sortCol = c; sortAsc = true; }
+                    drawBody();
+                });
+            });
+            drawBody();
         }
 
         document.getElementById('btn-preview-expand').onclick = () => {
@@ -1704,16 +1818,21 @@
                 { group: 'File', label: 'Save File', shortcut: 'Ctrl+S', icon: 'save', action: saveFile },
                 { group: 'File', label: 'Save File As...', shortcut: 'Ctrl+Shift+S', icon: 'download', action: saveFileAs },
                 { group: 'File', label: 'Rename Active File', icon: 'edit-3', action: renameActiveTab },
+                { group: 'File', label: 'Save Snapshot Now', icon: 'bookmark-plus', action: saveSnapshot },
+                { group: 'File', label: 'Time-Travel Snapshots', icon: 'history', action: openSnapshotsModal },
                 { group: 'File', label: 'File Inspector', icon: 'info', action: showFileInspector },
+                { group: 'Navigate', label: 'Go to Line...', shortcut: 'Ctrl+G', icon: 'corner-down-right', action: openGoToLine },
                 { group: 'View', label: 'Toggle Document Outline', shortcut: 'Ctrl+Shift+O', icon: 'list-tree', action: toggleOutline },
                 { group: 'View', label: 'Compare Tabs (Diff View)', icon: 'git-compare', action: openCompareModal },
                 { group: 'View', label: 'Toggle Zen Focus Mode', shortcut: 'Alt+Enter', icon: 'maximize-2', action: toggleZenMode },
                 { group: 'View', label: 'Toggle Dark / Light Theme', icon: 'moon', action: toggleTheme },
                 { group: 'View', label: 'Toggle Warm Paper Mode', icon: 'book-open', action: togglePaperMode },
+                { group: 'View', label: 'Toggle Prose Font (Sans / Mono)', icon: 'type', action: toggleProseFont },
                 { group: 'View', label: 'Toggle Word Wrap', shortcut: 'Alt+Z', icon: 'wrap-text', action: toggleWordWrap },
                 { group: 'View', label: 'Find & Replace', shortcut: 'Ctrl+F', icon: 'search', action: () => openSearchPanel(true) },
                 { group: 'View', label: 'Zoom In', shortcut: 'Ctrl++', icon: 'zoom-in', action: zoomIn },
                 { group: 'View', label: 'Zoom Out', shortcut: 'Ctrl+-', icon: 'zoom-out', action: zoomOut },
+                { group: 'Tools', label: 'Run JavaScript in Sandbox', shortcut: 'Ctrl+Enter', icon: 'play', action: runJavaScript },
                 { group: 'Tools', label: 'Format JSON', icon: 'braces', action: formatJSON },
                 { group: 'Tools', label: 'Minify JSON', icon: 'minimize-2', action: minifyJSON },
                 { group: 'Tools', label: 'Base64 Encode', icon: 'hash', action: encodeB64 },
@@ -2007,6 +2126,145 @@
         }
         document.getElementById('btn-close-diff').onclick = () => diffView.classList.add('hidden');
 
+        // Sandboxed JS Live Console Runner
+        const consoleDrawer = document.getElementById('console-drawer');
+        const consoleOutput = document.getElementById('console-output');
+        const consoleTiming = document.getElementById('console-timing');
+        let jsSandboxFrame = null;
+
+        function appendConsoleLine(level, text) {
+            const row = document.createElement('div');
+            const color = level === 'error' ? 'text-red-500 bg-red-500/8 px-2 py-0.5 rounded'
+                : (level === 'warn' ? 'text-amber-500 bg-amber-500/8 px-2 py-0.5 rounded'
+                : (level === 'result' ? 'text-studio-accentLight dark:text-studio-accentDark opacity-85'
+                : 'text-studio-textLight dark:text-studio-textDark'));
+            row.className = `whitespace-pre-wrap break-all ${color}`;
+            row.textContent = (level === 'result' ? '← ' : '') + text;
+            consoleOutput.appendChild(row);
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+
+        window.addEventListener('message', (e) => {
+            if (!e.data || e.data.source !== 'stext-js-sandbox') return;
+            if (e.data.type === 'log') appendConsoleLine(e.data.level, e.data.msg);
+            else if (e.data.type === 'done') consoleTiming.textContent = `(${e.data.ms} ms)`;
+        });
+
+        function runJavaScript() {
+            consoleDrawer.classList.remove('hidden');
+            consoleOutput.innerHTML = '';
+            consoleTiming.textContent = 'Running...';
+            if (jsSandboxFrame) jsSandboxFrame.remove();
+            jsSandboxFrame = document.createElement('iframe');
+            jsSandboxFrame.sandbox = 'allow-scripts';
+            jsSandboxFrame.style.display = 'none';
+            const userCode = editor.getValue();
+            jsSandboxFrame.srcdoc = `<script>
+                const send = (type, level, msg, ms) => parent.postMessage({ source: 'stext-js-sandbox', type, level, msg, ms }, '*');
+                const fmt = (a) => a.map(x => typeof x === 'object' ? JSON.stringify(x, null, 2) : String(x)).join(' ');
+                console.log = (...a) => send('log', 'log', fmt(a));
+                console.warn = (...a) => send('log', 'warn', fmt(a));
+                console.error = (...a) => send('log', 'error', fmt(a));
+                const t0 = performance.now();
+                try {
+                    const res = eval(${JSON.stringify(userCode)});
+                    if (res !== undefined) send('log', 'result', typeof res === 'object' ? JSON.stringify(res, null, 2) : String(res));
+                } catch (err) {
+                    send('log', 'error', err.stack || err.message);
+                }
+                send('done', 'info', '', (performance.now() - t0).toFixed(2));
+            <\/script>`;
+            document.body.appendChild(jsSandboxFrame);
+        }
+        document.getElementById('btn-run-js').onclick = runJavaScript;
+        document.getElementById('btn-console-clear').onclick = () => { consoleOutput.innerHTML = ''; consoleTiming.textContent = ''; };
+        document.getElementById('btn-console-close').onclick = () => consoleDrawer.classList.add('hidden');
+
+        // Time-Travel Snapshots
+        function getSnapshots() {
+            try { return JSON.parse(localStorage.getItem('stext-snapshots-v1') || '[]'); } catch { return []; }
+        }
+        function saveSnapshot() {
+            const tab = getActiveTab();
+            if (!tab) return;
+            const snaps = getSnapshots();
+            snaps.unshift({
+                id: Date.now(),
+                name: tab.name,
+                modeVal: tab.modeVal,
+                modeLabel: tab.modeLabel,
+                content: tab.doc.getValue(),
+                lines: tab.doc.lineCount(),
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+            });
+            localStorage.setItem('stext-snapshots-v1', JSON.stringify(snaps.slice(0, 25)));
+            showToast(`Snapshot saved for ${tab.name}`);
+        }
+        function openSnapshotsModal() {
+            const snaps = getSnapshots();
+            const listHtml = snaps.length === 0
+                ? '<div class="text-center py-6 text-xs text-studio-textMutedLight">No snapshots yet. Click "Save Snapshot" to create a checkpoint.</div>'
+                : `<div class="max-h-64 overflow-y-auto space-y-1.5">${snaps.map((s, idx) => `
+                    <div class="p-2.5 rounded-xl bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-xs font-medium truncate">${s.name} <span class="opacity-50 font-mono">(${s.lines}L)</span></div>
+                            <div class="text-[11px] text-studio-textMutedLight font-mono truncate">${s.time} — ${s.content.slice(0, 48).replace(/</g,'&lt;')}</div>
+                        </div>
+                        <button data-snap-idx="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-studio-accentLight/15 text-studio-accentLight dark:text-studio-accentDark hover:bg-studio-accentLight/25 flex-shrink-0">Restore</button>
+                    </div>`).join('')}</div>`;
+            showDialog({
+                title: 'Time-Travel Snapshots',
+                desc: 'Local checkpoints stored in your browser.',
+                bodyHtml: listHtml,
+                buttons: [
+                    { label: 'Save Snapshot', className: 'px-3.5 py-1.5 rounded-lg text-[13px] font-medium bg-studio-accentLight dark:bg-studio-accentDark text-white dark:text-studio-bgDark hover:opacity-90', onClick: () => { saveSnapshot(); closeDialog(); } },
+                    { label: 'Close', onClick: closeDialog }
+                ]
+            });
+            dialogBody.querySelectorAll('[data-snap-idx]').forEach(btn => {
+                btn.onclick = () => {
+                    const s = snaps[Number(btn.getAttribute('data-snap-idx'))];
+                    if (s) { createTab(s.name, s.content, null); closeDialog(); showToast(`Restored snapshot (${s.time})`); }
+                };
+            });
+        }
+
+        // Go to Line & Prose Font Toggle
+        function openGoToLine() {
+            showDialog({
+                title: 'Go to Line',
+                desc: `Enter line number (1 – ${editor.lineCount()}):`,
+                bodyHtml: `<input id="goto-input" type="number" min="1" max="${editor.lineCount()}" value="${editor.getCursor().line + 1}" class="w-full px-3 py-2 rounded-lg bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark text-[13.5px] outline-none font-mono">`,
+                buttons: [
+                    { label: 'Cancel', onClick: closeDialog },
+                    {
+                        label: 'Jump',
+                        className: 'px-3.5 py-1.5 rounded-lg text-[13px] font-medium bg-studio-accentLight dark:bg-studio-accentDark text-white dark:text-studio-bgDark',
+                        onClick: () => {
+                            const ln = Math.max(1, Math.min(editor.lineCount(), parseInt(document.getElementById('goto-input').value, 10) || 1)) - 1;
+                            closeDialog();
+                            editor.setCursor({ line: ln, ch: 0 });
+                            editor.scrollIntoView({ line: ln, ch: 0 }, 120);
+                            editor.addLineClass(ln, 'background', 'cm-flash-line');
+                            setTimeout(() => editor.removeLineClass(ln, 'background', 'cm-flash-line'), 700);
+                        }
+                    }
+                ]
+            });
+            document.getElementById('goto-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') dialogActions.lastChild.click();
+                if (e.key === 'Escape') closeDialog();
+            });
+        }
+
+        let isProseFont = false;
+        function toggleProseFont() {
+            isProseFont = !isProseFont;
+            const cm = document.querySelector('.CodeMirror');
+            if (cm) { cm.style.fontFamily = isProseFont ? "'Inter', system-ui, sans-serif" : "'JetBrains Mono', monospace"; editor.refresh(); }
+            showToast(isProseFont ? "Editorial Sans font" : "JetBrains Mono font");
+        }
+
         // Quick-Start & Button Bindings
         document.getElementById('btn-new').onclick = () => createTab();
         document.getElementById('btn-open').onclick = openFile;
@@ -2017,6 +2275,7 @@
         document.getElementById('btn-outline').onclick = toggleOutline;
         document.getElementById('btn-close-outline').onclick = toggleOutline;
         document.getElementById('btn-compare').onclick = openCompareModal;
+        document.getElementById('btn-snapshots').onclick = openSnapshotsModal;
         document.getElementById('btn-wrap').onclick = toggleWordWrap;
         document.getElementById('footer-btn-wrap').onclick = toggleWordWrap;
         document.getElementById('btn-search').onclick = () => openSearchPanel();
@@ -2050,6 +2309,8 @@
         window.addEventListener('keydown', (e) => {
             if ((e.ctrlKey || e.metaKey) && !e.altKey) {
                 switch (e.key.toLowerCase()) {
+                    case 'enter': if (!document.getElementById('btn-run-js').classList.contains('hidden')) { e.preventDefault(); runJavaScript(); } break;
+                    case 'g': e.preventDefault(); openGoToLine(); break;
                     case 'k': e.preventDefault(); cmdModal.classList.contains('hidden') ? openCommandPalette() : closeCommandPalette(); break;
                     case 's': e.preventDefault(); e.shiftKey ? saveFileAs() : saveFile(); break;
                     case 'o': e.preventDefault(); e.shiftKey ? toggleOutline() : openFile(); break;
@@ -2068,6 +2329,7 @@
                 if (!cmdModal.classList.contains('hidden')) closeCommandPalette();
                 else if (!dialogModal.classList.contains('hidden')) closeDialog();
                 else if (!diffView.classList.contains('hidden')) diffView.classList.add('hidden');
+                else if (!consoleDrawer.classList.contains('hidden')) consoleDrawer.classList.add('hidden');
                 else if (isZenMode) toggleZenMode();
             }
         });
