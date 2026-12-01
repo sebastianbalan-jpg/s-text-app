@@ -878,7 +878,7 @@
                     }
                 } catch(e) { console.error("Restore failed", e); } finally { isRestoringSession = false; }
             }
-            createTab();
+            enterNoTabState();
         }
 
         mermaid.initialize({ startOnLoad: false, theme: 'default' });
@@ -918,7 +918,7 @@
         function updateEmptyState() {
             const emptyEl = document.getElementById('empty-state');
             const tab = getActiveTab();
-            const isEmpty = tab && editor.getValue().length === 0 && !emptyStateDismissed;
+            const isEmpty = (!tab || editor.getValue().length === 0) && !emptyStateDismissed;
             emptyEl.classList.toggle('hidden', !isEmpty);
         }
 
@@ -1047,10 +1047,24 @@
             }
         }
 
+        function enterNoTabState() {
+            activeTabId = null;
+            editor.swapDoc(CodeMirror.Doc('', 'null'));
+            editor.setOption('readOnly', 'nocursor');
+            document.getElementById('language-label').textContent = 'Plain Text';
+            updatePreviewVisibility('null');
+            updateDocumentStats();
+            updateEmptyState();
+            updateOutline();
+            renderTabs();
+            updateLocationBadge();
+        }
+
         function switchTab(id) {
             activeTabId = id;
             const tab = getActiveTab();
             if (tab) {
+                editor.setOption('readOnly', false);
                 editor.swapDoc(tab.doc);
                 editor.setOption('mode', tab.modeVal);
                 document.getElementById('language-label').textContent = tab.modeLabel;
@@ -1108,7 +1122,7 @@
                 }
                 tabs.splice(idx, 1);
                 deleteFileHandle(tab.id);
-                if (!tabs.length) createTab();
+                if (!tabs.length) enterNoTabState();
                 else if (activeTabId === id) switchTab(tabs[Math.max(0, idx - 1)].id);
                 else renderTabs();
             };
@@ -2675,7 +2689,10 @@
             if (type === 'mermaid') {
                 const sample = `# Architecture Flow\n\nEdit the Mermaid diagram below and pan/zoom the live preview!\n\n\`\`\`mermaid\nflowchart LR\n    A[User Input] --> B{Parser}\n    B -->|Valid| C[Render Preview]\n    B -->|Error| D[Syntax Guard]\n    C --> E((Pan & Zoom))\n\`\`\`\n`;
                 const tab = getActiveTab();
-                if (tab && tab.doc.getValue() === '') {
+                if (!tab) {
+                    createTab('architecture.md', sample);
+                    if (!isPreviewActive) togglePreview();
+                } else if (tab.doc.getValue() === '') {
                     tab.name = 'architecture.md';
                     tab.doc.setValue(sample);
                     updateTabLanguage(tab, 'markdown', 'Markdown');
@@ -2686,12 +2703,15 @@
             } else if (type === 'json') {
                 const sample = `{\n    "app": "S-Text Studio",\n    "version": 2,\n    "features": ["Command Palette", "Zen Mode", "Mermaid Studio"]\n}`;
                 const tab = getActiveTab();
-                if (tab && tab.doc.getValue() === '') {
+                if (!tab) {
+                    createTab('config.json', sample);
+                } else if (tab.doc.getValue() === '') {
                     tab.name = 'config.json';
                     tab.doc.setValue(sample);
                     updateTabLanguage(tab, 'application/json', 'JSON');
                 }
             } else if (type === 'table') {
+                if (!getActiveTab()) createTab('table.md');
                 editor.replaceSelection(`\n| Column A | Column B | Status |\n| :--- | :--- | :--- |\n| Item 1 | Description | Ready |\n`);
             }
         }
