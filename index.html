@@ -697,6 +697,89 @@
             { id: 'text/csv', label: 'CSV / Table', dot: '#14B8A6' }
         ];
 
+        // IndexedDB persistence for FileSystemFileHandle across windows/reloads
+        const HANDLE_DB_NAME = 'stext-handles-db';
+        const HANDLE_STORE_NAME = 'handles';
+        let handleDbPromise = null;
+
+        function openHandleDB() {
+            if (!('indexedDB' in window)) return Promise.resolve(null);
+            if (!handleDbPromise) {
+                handleDbPromise = new Promise((resolve) => {
+                    try {
+                        const req = indexedDB.open(HANDLE_DB_NAME, 1);
+                        req.onupgradeneeded = () => {
+                            const db = req.result;
+                            if (!db.objectStoreNames.contains(HANDLE_STORE_NAME)) {
+                                db.createObjectStore(HANDLE_STORE_NAME);
+                            }
+                        };
+                        req.onsuccess = () => resolve(req.result);
+                        req.onerror = () => { console.warn('IndexedDB unavailable:', req.error); resolve(null); };
+                    } catch (e) {
+                        console.warn('IndexedDB open failed:', e);
+                        resolve(null);
+                    }
+                });
+            }
+            return handleDbPromise;
+        }
+
+        async function saveFileHandle(tabId, handle) {
+            const db = await openHandleDB();
+            if (!db) return;
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(HANDLE_STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(HANDLE_STORE_NAME);
+                    if (handle) store.put(handle, tabId);
+                    else store.delete(tabId);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => resolve();
+                } catch (e) { resolve(); }
+            });
+        }
+
+        async function getFileHandle(tabId) {
+            const db = await openHandleDB();
+            if (!db) return null;
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(HANDLE_STORE_NAME, 'readonly');
+                    const req = tx.objectStore(HANDLE_STORE_NAME).get(tabId);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                } catch (e) { resolve(null); }
+            });
+        }
+
+        async function deleteFileHandle(tabId) {
+            const db = await openHandleDB();
+            if (!db) return;
+            return new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(HANDLE_STORE_NAME, 'readwrite');
+                    tx.objectStore(HANDLE_STORE_NAME).delete(tabId);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => resolve();
+                } catch (e) { resolve(); }
+            });
+        }
+
+        async function restoreTabHandles() {
+            let restoredCount = 0;
+            await Promise.all(tabs.map(async (tab) => {
+                if (!tab.handle) {
+                    const h = await getFileHandle(tab.id);
+                    if (h) {
+                        tab.handle = h;
+                        restoredCount++;
+                    }
+                }
+            }));
+            if (restoredCount > 0) renderTabs();
+        }
+
         let sessionSaveTimeout;
         function saveSession() {
             if (isRestoringSession) return;
@@ -735,6 +818,7 @@
                         });
                         isRestoringSession = false;
                         switchTab(data.activeTabId || tabs[0].id);
+                        restoreTabHandles();
                         return;
                     }
                 } catch(e) { console.error("Restore failed", e); } finally { isRestoringSession = false; }
@@ -870,6 +954,7 @@
             const doc = CodeMirror.Doc(content, m.id);
             doc.markClean();
             tabs.push({ id, name, handle, doc, modeVal: m.id, modeLabel: m.label, isUnsaved: false, isRenamed: false });
+            if (handle) saveFileHandle(id, handle);
             emptyStateDismissed = false;
             switchTab(id);
         }
@@ -933,6 +1018,7 @@
                     if (closedTabsStack.length > 15) closedTabsStack.shift();
                 }
                 tabs.splice(idx, 1);
+                deleteFileHandle(tab.id);
                 if (!tabs.length) createTab();
                 else if (activeTabId === id) switchTab(tabs[Math.max(0, idx - 1)].id);
                 else renderTabs();
@@ -973,6 +1059,7 @@
                                 tab.name = val;
                                 const newMode = getModeInfo(tab.name);
                                 tab.handle = null;
+                                deleteFileHandle(tab.id);
                                 tab.isRenamed = true;
                                 tab.isUnsaved = true;
                                 updateTabLanguage(tab, newMode.id, newMode.label);
@@ -1028,6 +1115,10 @@
                             <div class="text-studio-textMutedLight dark:text-studio-textMutedDark text-[11px]">Est. Read Time</div>
                             <div class="font-medium mt-0.5">${words === 0 ? '0 min' : '~' + readMins + ' min'}</div>
                         </div>
+                        <div class="col-span-2 p-2.5 rounded-xl bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark">
+                            <div class="text-studio-textMutedLight dark:text-studio-textMutedDark text-[11px]">Local File Link</div>
+                            <div class="font-medium mt-0.5">${tab.handle ? 'Linked (remembers save location across windows)' : 'Not linked (Save will prompt for location)'}</div>
+                        </div>
                     </div>
                 `,
                 buttons: [{ label: 'Done', onClick: closeDialog }]
@@ -1072,7 +1163,9 @@
                 const dot = document.createElement('span');
                 dot.className = 'w-2 h-2 rounded-full mr-2 flex-shrink-0';
                 dot.style.backgroundColor = tab.isUnsaved ? '#EF4444' : modeMeta.dot;
-                dot.title = tab.isUnsaved ? 'Unsaved changes' : tab.modeLabel;
+                dot.title = tab.isUnsaved
+                    ? (tab.handle ? 'Unsaved changes (linked to local file)' : 'Unsaved changes')
+                    : (tab.handle ? `${tab.modeLabel} (linked to local file)` : tab.modeLabel);
 
                 const nameSpan = document.createElement('span');
                 nameSpan.className = `text-[12.5px] mr-1.5 truncate ${isActive ? 'font-medium' : ''}`;
@@ -1095,6 +1188,7 @@
             const tab = getActiveTab();
             if (tab && tab.name.startsWith('Untitled') && !tab.isUnsaved && tab.doc.getValue() === '') {
                 tab.handle = handle;
+                saveFileHandle(tab.id, handle);
                 tab.name = filename;
                 const modeInfo = getModeInfo(filename);
                 tab.doc = CodeMirror.Doc(contents, modeInfo.id);
@@ -1183,6 +1277,16 @@
             if (!tab) return;
             if (!tab.handle) return saveFileAs();
             try {
+                if (tab.handle.queryPermission) {
+                    let perm = await tab.handle.queryPermission({ mode: 'readwrite' });
+                    if (perm !== 'granted' && tab.handle.requestPermission) {
+                        perm = await tab.handle.requestPermission({ mode: 'readwrite' });
+                    }
+                    if (perm !== 'granted') {
+                        showToast("Permission denied to save to original file");
+                        return;
+                    }
+                }
                 const writable = await tab.handle.createWritable();
                 await writable.write(tab.doc.getValue());
                 await writable.close();
@@ -1191,6 +1295,12 @@
                 showToast(`Saved ${tab.name}`);
             } catch (err) {
                 console.error(err);
+                if (err.name === 'NotFoundError') {
+                    tab.handle = null;
+                    deleteFileHandle(tab.id);
+                    showToast("Original file not found — choose a new location");
+                    return saveFileAs();
+                }
                 showToast("Failed to save file");
             }
         }
@@ -1209,6 +1319,7 @@
                 await writable.close();
                 const file = await handle.getFile();
                 tab.handle = handle; tab.name = file.name;
+                saveFileHandle(tab.id, handle);
                 tab.isUnsaved = false; tab.isRenamed = false; tab.doc.markClean();
                 const modeInfo = getModeInfo(file.name);
                 updateTabLanguage(tab, modeInfo.id, modeInfo.label);
