@@ -15,6 +15,7 @@
     <link rel="apple-touch-icon" href="icon-192.png">
     <link rel="manifest" href="manifest.json">
 
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -400,6 +401,21 @@
                     </button>
 
                     <div class="border-t border-studio-borderLight dark:border-studio-borderDark my-1.5"></div>
+                    <div class="px-4 py-1 text-[10px] font-semibold text-studio-textMutedLight dark:text-studio-textMutedDark uppercase tracking-wider flex items-center justify-between">
+                        <span>Google Drive</span>
+                        <span id="gdrive-status-dot" class="w-2 h-2 rounded-full bg-gray-400" title="Not connected"></span>
+                    </div>
+                    <button id="btn-gdrive-open" class="w-full flex items-center px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors">
+                        <i data-lucide="cloud-download" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark"></i> Open from Drive...
+                    </button>
+                    <button id="btn-gdrive-save" class="w-full flex items-center px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors">
+                        <i data-lucide="cloud-upload" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark"></i> Save to Drive...
+                    </button>
+                    <button id="btn-gdrive-settings" class="w-full flex items-center px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors">
+                        <i data-lucide="settings" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark"></i> Drive Settings
+                    </button>
+
+                    <div class="border-t border-studio-borderLight dark:border-studio-borderDark my-1.5"></div>
                     <div class="px-4 py-1 text-[10px] font-semibold text-studio-textMutedLight dark:text-studio-textMutedDark uppercase tracking-wider">Developer Tools</div>
                     <button id="btn-format-json" class="w-full flex items-center px-4 py-2 hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark transition-colors">
                         <i data-lucide="braces" class="w-4 h-4 mr-3 text-studio-textMutedLight dark:text-studio-textMutedDark"></i> Format JSON
@@ -633,6 +649,10 @@
         </div>
 
         <div class="flex items-center space-x-2 flex-shrink-0">
+            <button id="footer-location-badge" class="hidden hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark px-2 py-0.5 rounded transition-colors font-sans text-[11.5px] items-center space-x-1 max-w-[220px] truncate" title="File Location (click for File Inspector)">
+                <i data-lucide="hard-drive" class="w-3 h-3 flex-shrink-0"></i>
+                <span id="footer-location-text" class="truncate"></span>
+            </button>
             <button id="footer-btn-wrap" class="hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark px-2 py-0.5 rounded transition-colors font-sans text-[11.5px] hidden sm:inline-flex items-center space-x-1" title="Toggle Word Wrap (Alt+Z)">
                 <span>Wrap:</span>
                 <span id="footer-wrap-status" class="font-medium">Off</span>
@@ -666,6 +686,39 @@
             <p id="dialog-desc" class="text-[13px] text-studio-textMutedLight dark:text-studio-textMutedDark mb-4"></p>
             <div id="dialog-body" class="mb-4"></div>
             <div id="dialog-actions" class="flex items-center justify-end space-x-2"></div>
+        </div>
+    </div>
+
+    <!-- Google Drive Browser / Save Modal -->
+    <div id="gdrive-modal" class="hidden fixed inset-0 z-[112] bg-black/40 backdrop-blur-[2px] flex items-center justify-center px-4">
+        <div class="w-full max-w-xl bg-studio-surfaceLight dark:bg-studio-elevatedDark rounded-2xl shadow-studio dark:shadow-studio-dark border border-studio-borderLight dark:border-studio-borderDark overflow-hidden flex flex-col max-h-[82vh]">
+            <div class="px-5 py-3.5 border-b border-studio-borderLight dark:border-studio-borderDark flex items-center justify-between flex-shrink-0">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="cloud" class="w-4 h-4 text-studio-accentLight dark:text-studio-accentDark"></i>
+                    <h3 id="gdrive-modal-title" class="text-[15px] font-semibold">Google Drive</h3>
+                </div>
+                <div class="flex items-center space-x-1.5">
+                    <button id="gdrive-btn-new-folder" class="px-2.5 py-1 rounded-lg text-[12px] font-medium bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark flex items-center space-x-1" title="New Folder in current location">
+                        <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+                        <span>New Folder</span>
+                    </button>
+                    <button id="gdrive-btn-close" class="p-1 rounded-lg hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark text-studio-textMutedLight"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+            </div>
+            <div class="px-5 py-2.5 border-b border-studio-borderLight dark:border-studio-borderDark bg-studio-elevatedLight/50 dark:bg-studio-bgDark/40 flex flex-col space-y-2 flex-shrink-0">
+                <div class="flex items-center justify-between space-x-2">
+                    <div id="gdrive-breadcrumbs" class="flex items-center space-x-1 text-[12px] overflow-x-auto whitespace-nowrap py-0.5"></div>
+                    <div class="flex items-center bg-studio-surfaceLight dark:bg-studio-surfaceDark border border-studio-borderLight dark:border-studio-borderDark rounded-lg px-2 h-7 w-44 flex-shrink-0">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-studio-textMutedLight mr-1.5 flex-shrink-0"></i>
+                        <input id="gdrive-search-input" type="text" placeholder="Search Drive..." class="w-full bg-transparent outline-none text-[12px]">
+                    </div>
+                </div>
+            </div>
+            <div id="gdrive-list" class="flex-grow overflow-y-auto divide-y divide-studio-borderLight/60 dark:divide-studio-borderDark/60 min-h-[240px]"></div>
+            <div id="gdrive-save-bar" class="hidden px-5 py-3 border-t border-studio-borderLight dark:border-studio-borderDark bg-studio-elevatedLight/60 dark:bg-studio-bgDark/40 flex items-center space-x-2 flex-shrink-0">
+                <input id="gdrive-save-filename" type="text" placeholder="Filename..." class="flex-grow px-3 py-1.5 rounded-lg bg-studio-surfaceLight dark:bg-studio-surfaceDark border border-studio-borderLight dark:border-studio-borderDark text-[13px] font-mono outline-none focus:border-studio-accentLight dark:focus:border-studio-accentDark">
+                <button id="gdrive-btn-save-here" class="px-4 py-1.5 rounded-lg text-[13px] font-medium bg-studio-accentLight dark:bg-studio-accentDark text-white dark:text-studio-bgDark hover:opacity-90 whitespace-nowrap">Save Here</button>
+            </div>
         </div>
     </div>
 
@@ -777,7 +830,7 @@
                     }
                 }
             }));
-            if (restoredCount > 0) renderTabs();
+            if (restoredCount > 0) { renderTabs(); updateLocationBadge(); }
         }
 
         let sessionSaveTimeout;
@@ -791,7 +844,8 @@
                         tabs: tabs.map(t => ({
                             id: t.id, name: t.name, content: t.doc.getValue(),
                             modeVal: t.modeVal, modeLabel: t.modeLabel,
-                            isUnsaved: t.isUnsaved, isRenamed: t.isRenamed
+                            isUnsaved: t.isUnsaved, isRenamed: t.isRenamed,
+                            drive: t.drive || null
                         }))
                     }));
                 } catch(e) { console.warn("Session save failed:", e); }
@@ -811,7 +865,8 @@
                             const doc = CodeMirror.Doc(tData.content, tData.modeVal);
                             if (!tData.isUnsaved && !tData.isRenamed) doc.markClean();
                             tabs.push({
-                                id: tData.id, name: tData.name, handle: null, doc,
+                                id: tData.id, name: tData.name, handle: null,
+                                drive: tData.drive || null, doc,
                                 modeVal: tData.modeVal, modeLabel: tData.modeLabel,
                                 isUnsaved: tData.isUnsaved, isRenamed: tData.isRenamed
                             });
@@ -947,13 +1002,41 @@
             }
         });
 
-        function createTab(name = null, content = '', handle = null) {
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function updateLocationBadge() {
+            const badge = document.getElementById('footer-location-badge');
+            const textEl = document.getElementById('footer-location-text');
+            if (!badge || !textEl) return;
+            const tab = getActiveTab();
+            if (!tab) { badge.classList.add('hidden'); return; }
+            if (tab.drive && tab.drive.fileId) {
+                badge.classList.remove('hidden');
+                badge.classList.add('inline-flex');
+                badge.innerHTML = `<i data-lucide="cloud" class="w-3 h-3 flex-shrink-0 text-studio-accentLight dark:text-studio-accentDark"></i><span id="footer-location-text" class="truncate">${escapeHtml(tab.drive.folderPath || 'My Drive')}</span>`;
+                badge.title = `Google Drive: ${(tab.drive.folderPath || 'My Drive')}/${tab.name}`;
+                lucide.createIcons();
+            } else if (tab.handle) {
+                badge.classList.remove('hidden');
+                badge.classList.add('inline-flex');
+                badge.innerHTML = `<i data-lucide="hard-drive" class="w-3 h-3 flex-shrink-0 text-emerald-500"></i><span id="footer-location-text" class="truncate">Local</span>`;
+                badge.title = `Local file: ${tab.name} (location remembered)`;
+                lucide.createIcons();
+            } else {
+                badge.classList.add('hidden');
+                badge.classList.remove('inline-flex');
+            }
+        }
+
+        function createTab(name = null, content = '', handle = null, drive = null) {
             if (!name) name = `Untitled-${++untitledCount}.txt`;
             const id = 'tab-' + (++tabCounter);
             const m = getModeInfo(name);
             const doc = CodeMirror.Doc(content, m.id);
             doc.markClean();
-            tabs.push({ id, name, handle, doc, modeVal: m.id, modeLabel: m.label, isUnsaved: false, isRenamed: false });
+            tabs.push({ id, name, handle, drive, doc, modeVal: m.id, modeLabel: m.label, isUnsaved: false, isRenamed: false });
             if (handle) saveFileHandle(id, handle);
             emptyStateDismissed = false;
             switchTab(id);
@@ -971,6 +1054,7 @@
                 updateEmptyState();
                 updateOutline();
                 renderTabs();
+                updateLocationBadge();
                 if (isPreviewActive) updateLivePreview();
                 if (!searchPanel.classList.contains('hidden')) updateSearch();
             }
@@ -1059,10 +1143,12 @@
                                 tab.name = val;
                                 const newMode = getModeInfo(tab.name);
                                 tab.handle = null;
+                                tab.drive = null;
                                 deleteFileHandle(tab.id);
                                 tab.isRenamed = true;
                                 tab.isUnsaved = true;
                                 updateTabLanguage(tab, newMode.id, newMode.label);
+                                updateLocationBadge();
                                 showToast(`Renamed to ${tab.name}`);
                             }
                             closeDialog();
@@ -1116,8 +1202,11 @@
                             <div class="font-medium mt-0.5">${words === 0 ? '0 min' : '~' + readMins + ' min'}</div>
                         </div>
                         <div class="col-span-2 p-2.5 rounded-xl bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark">
-                            <div class="text-studio-textMutedLight dark:text-studio-textMutedDark text-[11px]">Local File Link</div>
-                            <div class="font-medium mt-0.5">${tab.handle ? 'Linked (remembers save location across windows)' : 'Not linked (Save will prompt for location)'}</div>
+                            <div class="text-studio-textMutedLight dark:text-studio-textMutedDark text-[11px]">File Location</div>
+                            <div class="font-medium mt-0.5 flex items-center justify-between gap-2">
+                                <span class="truncate">${tab.drive && tab.drive.fileId ? `Google Drive: ${escapeHtml((tab.drive.folderPath || 'My Drive') + '/' + tab.name)}` : (tab.handle ? 'Local file (location remembered across windows)' : 'Not linked (Save will prompt for location)')}</span>
+                                ${tab.drive && tab.drive.webViewLink ? `<a href="${escapeHtml(tab.drive.webViewLink)}" target="_blank" rel="noopener" class="text-[11px] text-studio-accentLight dark:text-studio-accentDark hover:underline flex-shrink-0">Open in Drive ↗</a>` : ''}
+                            </div>
                         </div>
                     </div>
                 `,
@@ -1163,9 +1252,12 @@
                 const dot = document.createElement('span');
                 dot.className = 'w-2 h-2 rounded-full mr-2 flex-shrink-0';
                 dot.style.backgroundColor = tab.isUnsaved ? '#EF4444' : modeMeta.dot;
+                const locLabel = tab.drive && tab.drive.fileId
+                    ? `Google Drive: ${tab.drive.folderPath || 'My Drive'}`
+                    : (tab.handle ? 'linked to local file' : '');
                 dot.title = tab.isUnsaved
-                    ? (tab.handle ? 'Unsaved changes (linked to local file)' : 'Unsaved changes')
-                    : (tab.handle ? `${tab.modeLabel} (linked to local file)` : tab.modeLabel);
+                    ? (locLabel ? `Unsaved changes (${locLabel})` : 'Unsaved changes')
+                    : (locLabel ? `${tab.modeLabel} (${locLabel})` : tab.modeLabel);
 
                 const nameSpan = document.createElement('span');
                 nameSpan.className = `text-[12.5px] mr-1.5 truncate ${isActive ? 'font-medium' : ''}`;
@@ -1184,10 +1276,11 @@
             saveSession();
         }
 
-        function loadFileIntoTab(filename, contents, handle = null) {
+        function loadFileIntoTab(filename, contents, handle = null, drive = null) {
             const tab = getActiveTab();
             if (tab && tab.name.startsWith('Untitled') && !tab.isUnsaved && tab.doc.getValue() === '') {
                 tab.handle = handle;
+                tab.drive = drive;
                 saveFileHandle(tab.id, handle);
                 tab.name = filename;
                 const modeInfo = getModeInfo(filename);
@@ -1198,8 +1291,9 @@
                 editor.swapDoc(tab.doc);
                 updateEmptyState();
                 renderTabs();
+                updateLocationBadge();
             } else {
-                createTab(filename, contents, handle);
+                createTab(filename, contents, handle, drive);
             }
             showToast(`Opened ${filename}`);
         }
@@ -1275,6 +1369,9 @@
         async function saveFile() {
             const tab = getActiveTab();
             if (!tab) return;
+            if (tab.drive && tab.drive.fileId && !tab.handle) {
+                return saveDriveFileContent(tab);
+            }
             if (!tab.handle) return saveFileAs();
             try {
                 if (tab.handle.queryPermission) {
@@ -1292,6 +1389,7 @@
                 await writable.close();
                 tab.isUnsaved = false; tab.isRenamed = false; tab.doc.markClean();
                 renderTabs();
+                updateLocationBadge();
                 showToast(`Saved ${tab.name}`);
             } catch (err) {
                 console.error(err);
@@ -1318,11 +1416,12 @@
                 await writable.write(tab.doc.getValue());
                 await writable.close();
                 const file = await handle.getFile();
-                tab.handle = handle; tab.name = file.name;
+                tab.handle = handle; tab.drive = null; tab.name = file.name;
                 saveFileHandle(tab.id, handle);
                 tab.isUnsaved = false; tab.isRenamed = false; tab.doc.markClean();
                 const modeInfo = getModeInfo(file.name);
                 updateTabLanguage(tab, modeInfo.id, modeInfo.label);
+                updateLocationBadge();
                 showToast(`Saved ${tab.name}`);
             } catch (err) {
                 if (err.name === 'SecurityError' || err.message.includes('cross origin')) {
@@ -1330,6 +1429,411 @@
                 }
             }
         }
+
+        // ==========================================
+        // Google Drive Integration (OAuth 2.0 GIS + Drive API v3)
+        // ==========================================
+        const GDRIVE_CLIENT_ID_KEY = 'stext-gdrive-client-id';
+        const GDRIVE_AUTH_KEY = 'stext-gdrive-auth';
+        const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
+
+        function getDriveClientId() {
+            return (localStorage.getItem(GDRIVE_CLIENT_ID_KEY) || '').trim();
+        }
+        function setDriveClientId(id) {
+            localStorage.setItem(GDRIVE_CLIENT_ID_KEY, (id || '').trim());
+        }
+        function getDriveAuth() {
+            try { return JSON.parse(localStorage.getItem(GDRIVE_AUTH_KEY) || 'null'); } catch { return null; }
+        }
+        function setDriveAuth(auth) {
+            localStorage.setItem(GDRIVE_AUTH_KEY, JSON.stringify(auth));
+            updateDriveStatusDot();
+        }
+        function clearDriveAuth() {
+            const auth = getDriveAuth();
+            if (auth && auth.accessToken && window.google && google.accounts && google.accounts.oauth2) {
+                try { google.accounts.oauth2.revoke(auth.accessToken); } catch {}
+            }
+            localStorage.removeItem(GDRIVE_AUTH_KEY);
+            updateDriveStatusDot();
+        }
+        function updateDriveStatusDot() {
+            const dot = document.getElementById('gdrive-status-dot');
+            if (!dot) return;
+            const auth = getDriveAuth();
+            const isConnected = auth && auth.accessToken && auth.expiresAt > Date.now() + 30000;
+            dot.className = `w-2 h-2 rounded-full ${isConnected ? 'bg-emerald-500' : (getDriveClientId() ? 'bg-amber-400' : 'bg-gray-400')}`;
+            dot.title = isConnected ? 'Google Drive connected' : (getDriveClientId() ? 'Client ID configured (click Drive Settings to connect)' : 'Google Drive not configured');
+        }
+
+        function ensureDriveAuth(promptMode = '') {
+            return new Promise((resolve, reject) => {
+                const auth = getDriveAuth();
+                if (auth && auth.accessToken && auth.expiresAt > Date.now() + 60000 && promptMode !== 'consent') {
+                    return resolve(auth.accessToken);
+                }
+                const clientId = getDriveClientId();
+                if (!clientId) {
+                    openDriveSettings(true);
+                    return reject(new Error('NO_CLIENT_ID'));
+                }
+                if (!window.google || !google.accounts || !google.accounts.oauth2) {
+                    showToast('Google Sign-In unavailable (offline or blocked)');
+                    return reject(new Error('GIS_UNAVAILABLE'));
+                }
+                try {
+                    const tokenClient = google.accounts.oauth2.initTokenClient({
+                        client_id: clientId,
+                        scope: GDRIVE_SCOPE,
+                        callback: (resp) => {
+                            if (resp.error || !resp.access_token) {
+                                showToast(`Drive auth failed: ${resp.error || 'cancelled'}`);
+                                return reject(new Error(resp.error || 'AUTH_FAILED'));
+                            }
+                            const expiresIn = Number(resp.expires_in || 3599);
+                            setDriveAuth({
+                                accessToken: resp.access_token,
+                                expiresAt: Date.now() + expiresIn * 1000
+                            });
+                            resolve(resp.access_token);
+                        },
+                        error_callback: (err) => {
+                            showToast('Google sign-in popup blocked or closed');
+                            reject(new Error(err?.type || 'POPUP_ERROR'));
+                        }
+                    });
+                    tokenClient.requestAccessToken({ prompt: promptMode });
+                } catch (err) {
+                    console.error(err);
+                    showToast('Failed to initialize Google Drive OAuth');
+                    reject(err);
+                }
+            });
+        }
+
+        async function driveApiFetch(url, options = {}, retryOn401 = true) {
+            const token = await ensureDriveAuth('');
+            const headers = new Headers(options.headers || {});
+            headers.set('Authorization', `Bearer ${token}`);
+            const res = await fetch(url, { ...options, headers });
+            if (res.status === 401 && retryOn401) {
+                localStorage.removeItem(GDRIVE_AUTH_KEY);
+                updateDriveStatusDot();
+                const freshToken = await ensureDriveAuth('consent');
+                headers.set('Authorization', `Bearer ${freshToken}`);
+                return fetch(url, { ...options, headers });
+            }
+            return res;
+        }
+
+        async function saveDriveFileContent(tab) {
+            try {
+                showToast(`Saving ${tab.name} to Drive...`);
+                const res = await driveApiFetch(
+                    `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(tab.drive.fileId)}?uploadType=media&fields=id,name,webViewLink`,
+                    {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'text/plain; charset=UTF-8' },
+                        body: tab.doc.getValue()
+                    }
+                );
+                if (res.status === 404) {
+                    tab.drive = null;
+                    updateLocationBadge();
+                    renderTabs();
+                    showToast('File not found in Drive — choose a new location');
+                    return openDriveModal('save');
+                }
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (data.webViewLink) tab.drive.webViewLink = data.webViewLink;
+                tab.isUnsaved = false; tab.isRenamed = false; tab.doc.markClean();
+                renderTabs();
+                updateLocationBadge();
+                showToast(`Saved ${tab.name} to Google Drive`);
+            } catch (err) {
+                if (err.message !== 'NO_CLIENT_ID') {
+                    console.error(err);
+                    showToast('Failed to save to Google Drive');
+                }
+            }
+        }
+
+        async function createDriveFile(tab, filename, folderId, folderPath) {
+            try {
+                showToast(`Uploading ${filename} to Drive...`);
+                const metadata = {
+                    name: filename,
+                    mimeType: 'text/plain',
+                    parents: [folderId || 'root']
+                };
+                const boundary = 'stext_boundary_' + Date.now();
+                const body =
+                    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n` +
+                    JSON.stringify(metadata) +
+                    `\r\n--${boundary}\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n` +
+                    tab.doc.getValue() +
+                    `\r\n--${boundary}--`;
+
+                const res = await driveApiFetch(
+                    'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink',
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+                        body
+                    }
+                );
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                tab.handle = null;
+                deleteFileHandle(tab.id);
+                tab.drive = {
+                    fileId: data.id,
+                    folderId: folderId || 'root',
+                    folderPath: folderPath || 'My Drive',
+                    webViewLink: data.webViewLink || ''
+                };
+                tab.name = data.name || filename;
+                tab.isUnsaved = false; tab.isRenamed = false; tab.doc.markClean();
+                const modeInfo = getModeInfo(tab.name);
+                updateTabLanguage(tab, modeInfo.id, modeInfo.label);
+                updateLocationBadge();
+                closeDriveModal();
+                showToast(`Saved ${tab.name} to Google Drive`);
+            } catch (err) {
+                if (err.message !== 'NO_CLIENT_ID') {
+                    console.error(err);
+                    showToast('Failed to save file to Google Drive');
+                }
+            }
+        }
+
+        const gdriveModal = document.getElementById('gdrive-modal');
+        const gdriveList = document.getElementById('gdrive-list');
+        const gdriveBreadcrumbs = document.getElementById('gdrive-breadcrumbs');
+        const gdriveSearchInput = document.getElementById('gdrive-search-input');
+        const gdriveSaveBar = document.getElementById('gdrive-save-bar');
+        const gdriveSaveFilename = document.getElementById('gdrive-save-filename');
+        let gdriveMode = 'open';
+        let gdriveNavStack = [{ id: 'root', name: 'My Drive' }];
+        let gdriveSearchTimer = null;
+
+        function closeDriveModal() {
+            gdriveModal.classList.add('hidden');
+            editor.focus();
+        }
+
+        function getCurrentDriveFolder() {
+            return gdriveNavStack[gdriveNavStack.length - 1];
+        }
+
+        function getCurrentDriveFolderPath() {
+            return gdriveNavStack.map(f => f.name).join(' / ');
+        }
+
+        function renderDriveBreadcrumbs() {
+            gdriveBreadcrumbs.innerHTML = '';
+            gdriveNavStack.forEach((folder, idx) => {
+                if (idx > 0) {
+                    const sep = document.createElement('span');
+                    sep.className = 'text-studio-textMutedLight dark:text-studio-textMutedDark';
+                    sep.textContent = '/';
+                    gdriveBreadcrumbs.appendChild(sep);
+                }
+                const btn = document.createElement('button');
+                btn.className = `px-1.5 py-0.5 rounded hover:bg-studio-hoverLight dark:hover:bg-studio-hoverDark ${idx === gdriveNavStack.length - 1 ? 'font-semibold text-studio-textLight dark:text-studio-textDark' : 'text-studio-textMutedLight dark:text-studio-textMutedDark'}`;
+                btn.textContent = folder.name;
+                btn.onclick = () => {
+                    gdriveNavStack = gdriveNavStack.slice(0, idx + 1);
+                    gdriveSearchInput.value = '';
+                    loadDriveFolder();
+                };
+                gdriveBreadcrumbs.appendChild(btn);
+            });
+        }
+
+        async function loadDriveFolder() {
+            renderDriveBreadcrumbs();
+            gdriveList.innerHTML = '<div class="p-6 text-center text-[13px] text-studio-textMutedLight dark:text-studio-textMutedDark">Loading Google Drive...</div>';
+            const folder = getCurrentDriveFolder();
+            const search = gdriveSearchInput.value.trim();
+            const escapedSearch = search.replace(/'/g, "\\'");
+            const q = search
+                ? `trashed = false and name contains '${escapedSearch}'`
+                : `trashed = false and '${folder.id}' in parents`;
+            const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,mimeType,modifiedTime,size,webViewLink)&orderBy=folder,name&pageSize=100`;
+
+            try {
+                const res = await driveApiFetch(url);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const items = data.files || [];
+                gdriveList.innerHTML = '';
+
+                if (!items.length) {
+                    gdriveList.innerHTML = '<div class="p-8 text-center text-[13px] text-studio-textMutedLight dark:text-studio-textMutedDark">No folders or files found here.</div>';
+                    return;
+                }
+
+                items.forEach(item => {
+                    const isFolder = item.mimeType === 'application/vnd.google-apps.folder';
+                    const isGoogleDoc = item.mimeType && item.mimeType.startsWith('application/vnd.google-apps.') && !isFolder;
+                    const row = document.createElement('button');
+                    row.className = 'w-full px-5 py-2.5 flex items-center justify-between hover:bg-studio-hoverLight/80 dark:hover:bg-studio-hoverDark/70 transition-colors text-left';
+                    const modDate = item.modifiedTime ? new Date(item.modifiedTime).toLocaleDateString() : '';
+                    row.innerHTML = `
+                        <div class="flex items-center space-x-3 min-w-0">
+                            <i data-lucide="${isFolder ? 'folder' : 'file-text'}" class="w-4 h-4 flex-shrink-0 ${isFolder ? 'text-amber-500' : 'text-studio-accentLight dark:text-studio-accentDark'}"></i>
+                            <span class="text-[13px] truncate ${isFolder ? 'font-medium' : 'font-mono'}">${escapeHtml(item.name)}</span>
+                        </div>
+                        <span class="text-[11px] text-studio-textMutedLight dark:text-studio-textMutedDark ml-3 flex-shrink-0">${isFolder ? 'Folder' : (isGoogleDoc ? 'Google File' : modDate)}</span>
+                    `;
+                    row.onclick = async () => {
+                        if (isFolder) {
+                            gdriveNavStack.push({ id: item.id, name: item.name });
+                            gdriveSearchInput.value = '';
+                            loadDriveFolder();
+                        } else if (gdriveMode === 'open') {
+                            if (isGoogleDoc) {
+                                showToast('Native Google Docs/Sheets cannot be opened as plain text');
+                                return;
+                            }
+                            try {
+                                showToast(`Opening ${item.name}...`);
+                                const fileRes = await driveApiFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(item.id)}?alt=media`);
+                                if (!fileRes.ok) throw new Error(`HTTP ${fileRes.status}`);
+                                const contents = await fileRes.text();
+                                loadFileIntoTab(item.name, contents, null, {
+                                    fileId: item.id,
+                                    folderId: folder.id,
+                                    folderPath: getCurrentDriveFolderPath(),
+                                    webViewLink: item.webViewLink || ''
+                                });
+                                closeDriveModal();
+                            } catch (err) {
+                                console.error(err);
+                                showToast('Failed to download file from Drive');
+                            }
+                        } else if (gdriveMode === 'save') {
+                            gdriveSaveFilename.value = item.name;
+                        }
+                    };
+                    gdriveList.appendChild(row);
+                });
+                lucide.createIcons();
+            } catch (err) {
+                if (err.message === 'NO_CLIENT_ID') { closeDriveModal(); return; }
+                console.error(err);
+                gdriveList.innerHTML = '<div class="p-6 text-center text-[13px] text-red-500">Failed to load Google Drive files.</div>';
+            }
+        }
+
+        async function openDriveModal(mode = 'open') {
+            try {
+                await ensureDriveAuth('');
+            } catch {
+                return;
+            }
+            gdriveMode = mode;
+            gdriveNavStack = [{ id: 'root', name: 'My Drive' }];
+            gdriveSearchInput.value = '';
+            document.getElementById('gdrive-modal-title').textContent = mode === 'save' ? 'Save to Google Drive' : 'Open from Google Drive';
+            if (mode === 'save') {
+                const tab = getActiveTab();
+                gdriveSaveFilename.value = tab ? tab.name : 'Untitled.txt';
+                gdriveSaveBar.classList.remove('hidden');
+            } else {
+                gdriveSaveBar.classList.add('hidden');
+            }
+            gdriveModal.classList.remove('hidden');
+            lucide.createIcons();
+            loadDriveFolder();
+        }
+
+        function openDriveSettings(fromMissing = false) {
+            const currentId = getDriveClientId();
+            const auth = getDriveAuth();
+            const isConnected = auth && auth.accessToken && auth.expiresAt > Date.now() + 30000;
+            showDialog({
+                title: 'Google Drive Settings',
+                desc: fromMissing
+                    ? 'Enter your Google Cloud OAuth 2.0 Client ID to connect Google Drive.'
+                    : `Status: ${isConnected ? 'Connected' : 'Not connected'}`,
+                bodyHtml: `
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-[11.5px] font-medium text-studio-textMutedLight dark:text-studio-textMutedDark mb-1">Google OAuth 2.0 Client ID</label>
+                            <input id="gdrive-client-id-input" type="text" value="${escapeHtml(currentId)}" placeholder="123456789-abc....apps.googleusercontent.com" class="w-full px-3 py-2 rounded-lg bg-studio-bgLight dark:bg-studio-bgDark border border-studio-borderLight dark:border-studio-borderDark text-[12.5px] outline-none focus:border-studio-accentLight dark:focus:border-studio-accentDark font-mono">
+                        </div>
+                        <p class="text-[11.5px] text-studio-textMutedLight dark:text-studio-textMutedDark leading-relaxed">
+                            Origin to authorize in Google Cloud Console:<br>
+                            <code class="px-1.5 py-0.5 rounded bg-studio-bgLight dark:bg-studio-bgDark font-mono text-[11px]">${escapeHtml(window.location.origin)}</code>
+                        </p>
+                    </div>
+                `,
+                buttons: [
+                    ...(isConnected ? [{
+                        label: 'Sign Out',
+                        className: 'px-3 py-1.5 rounded-lg text-[13px] font-medium text-red-500 hover:bg-red-500/10 transition-colors',
+                        onClick: () => { clearDriveAuth(); closeDialog(); showToast('Signed out of Google Drive'); }
+                    }] : []),
+                    { label: 'Cancel', onClick: closeDialog },
+                    {
+                        label: 'Save & Connect',
+                        className: 'px-3.5 py-1.5 rounded-lg text-[13px] font-medium bg-studio-accentLight dark:bg-studio-accentDark text-white dark:text-studio-bgDark hover:opacity-90',
+                        onClick: async () => {
+                            const val = document.getElementById('gdrive-client-id-input').value.trim();
+                            setDriveClientId(val);
+                            updateDriveStatusDot();
+                            closeDialog();
+                            if (val) {
+                                try {
+                                    await ensureDriveAuth('consent');
+                                    showToast('Connected to Google Drive');
+                                } catch {}
+                            }
+                        }
+                    }
+                ]
+            });
+        }
+
+        document.getElementById('gdrive-btn-close').onclick = closeDriveModal;
+        gdriveModal.addEventListener('click', (e) => { if (e.target === gdriveModal) closeDriveModal(); });
+        gdriveSearchInput.addEventListener('input', () => {
+            clearTimeout(gdriveSearchTimer);
+            gdriveSearchTimer = setTimeout(loadDriveFolder, 300);
+        });
+        document.getElementById('gdrive-btn-save-here').onclick = () => {
+            const tab = getActiveTab();
+            const filename = gdriveSaveFilename.value.trim();
+            if (!tab || !filename) return;
+            const folder = getCurrentDriveFolder();
+            createDriveFile(tab, filename, folder.id, getCurrentDriveFolderPath());
+        };
+        document.getElementById('gdrive-btn-new-folder').onclick = async () => {
+            const name = prompt('New folder name:');
+            if (!name || !name.trim()) return;
+            try {
+                const res = await driveApiFetch('https://www.googleapis.com/drive/v3/files', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: name.trim(),
+                        mimeType: 'application/vnd.google-apps.folder',
+                        parents: [getCurrentDriveFolder().id]
+                    })
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                showToast(`Created folder "${name.trim()}"`);
+                loadDriveFolder();
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to create folder');
+            }
+        };
+        updateDriveStatusDot();
 
         // Drag & Drop File Opening
         const dropOverlay = document.getElementById('drop-overlay');
@@ -1928,6 +2432,9 @@
                 { group: 'File', label: 'Reopen Closed Tab', shortcut: 'Ctrl+Shift+T', icon: 'history', action: reopenClosedTab },
                 { group: 'File', label: 'Save File', shortcut: 'Ctrl+S', icon: 'save', action: saveFile },
                 { group: 'File', label: 'Save File As...', shortcut: 'Ctrl+Shift+S', icon: 'download', action: saveFileAs },
+                { group: 'Google Drive', label: 'Open from Google Drive...', icon: 'cloud-download', action: () => openDriveModal('open') },
+                { group: 'Google Drive', label: 'Save to Google Drive...', icon: 'cloud-upload', action: () => openDriveModal('save') },
+                { group: 'Google Drive', label: 'Google Drive Settings', icon: 'settings', action: () => openDriveSettings(false) },
                 { group: 'File', label: 'Rename Active File', icon: 'edit-3', action: renameActiveTab },
                 { group: 'File', label: 'Save Snapshot Now', icon: 'bookmark-plus', action: saveSnapshot },
                 { group: 'File', label: 'Time-Travel Snapshots', icon: 'history', action: openSnapshotsModal },
@@ -2381,6 +2888,10 @@
         document.getElementById('btn-open').onclick = openFile;
         document.getElementById('btn-save').onclick = saveFile;
         document.getElementById('btn-saveas').onclick = saveFileAs;
+        document.getElementById('btn-gdrive-open').onclick = () => openDriveModal('open');
+        document.getElementById('btn-gdrive-save').onclick = () => openDriveModal('save');
+        document.getElementById('btn-gdrive-settings').onclick = () => openDriveSettings(false);
+        document.getElementById('footer-location-badge').onclick = showFileInspector;
         document.getElementById('btn-theme').onclick = toggleTheme;
         document.getElementById('btn-paper-mode').onclick = togglePaperMode;
         document.getElementById('btn-outline').onclick = toggleOutline;
@@ -2439,6 +2950,7 @@
             } else if (e.key === 'Escape') {
                 if (!cmdModal.classList.contains('hidden')) closeCommandPalette();
                 else if (!dialogModal.classList.contains('hidden')) closeDialog();
+                else if (!gdriveModal.classList.contains('hidden')) closeDriveModal();
                 else if (!diffView.classList.contains('hidden')) diffView.classList.add('hidden');
                 else if (!consoleDrawer.classList.contains('hidden')) consoleDrawer.classList.add('hidden');
                 else if (isZenMode) toggleZenMode();
